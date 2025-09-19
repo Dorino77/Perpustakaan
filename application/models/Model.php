@@ -250,54 +250,33 @@ class Model extends CI_Model
 
     public function generateQRCode($idBuku)
     {
-        $CI = &get_instance();
-        $CI->load->library('ciqrcode');
-
-        // Pastikan folder ada
-        $qr_dir = './assets/images/qr/';
-        if (!is_dir($qr_dir)) {
-            mkdir($qr_dir, 0755, true);
+        // Ambil data buku
+        $buku = $this->getBukuById($idBuku);
+        if (!$buku) {
+            return null;
         }
 
-        // Konfigurasi QR Code
-        $config['cacheable']    = true;
-        $config['cachedir']     = './assets/';
-        $config['errorlog']     = './assets/';
-        $config['imagedir']     = $qr_dir;
-        $config['quality']      = true;
-        $config['size']         = '1024';
-        $config['black']        = [0, 0, 0];      // Warna hitam normal
-        $config['white']        = [255, 255, 255]; // Warna putih normal
+        // Buat konten JSON untuk QR
+        $qrContent = json_encode([
+            "id"        => $buku['idBuku'],
+            "judul"     => $buku['judulBuku'],
+            "pengarang" => $buku['pengarang'],
+            "penerbit"  => $buku['penerbit'],
+            "tahun"     => $buku['thnTerbit']
+        ], JSON_UNESCAPED_UNICODE);
 
-        $CI->ciqrcode->initialize($config);
-
-        // Nama file QR code
-        $image_name = 'qr_book_' . $idBuku . '_' . time() . '.png';
-        $save_path  = $qr_dir . $image_name;
-
-        // Data untuk QR Code (URL detail buku)
-        $qr_data = base_url('Controller/detailBuku/' . $idBuku);
-
-        $params['data'] = $qr_data;
+        // Generate QR (pakai library CI3 ciqrcode)
+        $this->load->library('ciqrcode');
+        $params['data'] = $qrContent;
         $params['level'] = 'H';
-        $params['size'] = 200; // Ukuran pixel
-        $params['savename'] = $save_path;
+        $params['size'] = 10;
+        $params['savename'] = FCPATH . 'uploads/qrcode/qrcode_' . $idBuku . '.png';
 
-        // Generate QR Code
-        $result = $CI->ciqrcode->generate($params);
-
-        if ($result && file_exists($save_path)) {
-            // Convert ke base64
-            $imageData = file_get_contents($save_path);
-            $base64 = base64_encode($imageData);
-
-            // Hapus file fisik (optional, untuk menghemat space)
-            // unlink($save_path);
-
-            return $base64;
+        if ($this->ciqrcode->generate($params)) {
+            // Convert ke base64 biar bisa dikirim AJAX
+            return base64_encode(file_get_contents($params['savename']));
         }
 
-        // Fallback: return null jika gagal
         return null;
     }
 }
