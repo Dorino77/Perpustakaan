@@ -130,7 +130,7 @@
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapsePinjam"
                     aria-expanded="true" aria-controls="collapsePinjam" id="menuPinjam">
                     <i class="fas fa-fw fa-handshake"></i>
-                    <span>Peminjaman</span>
+                    <span>Transaksi</span>
                 </a>
                 <div id="collapsePinjam" class="collapse" aria-labelledby="headingPinjam" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
