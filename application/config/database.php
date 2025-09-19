@@ -6,9 +6,9 @@ $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => 'localhost',      //IP server
-	'username' => 'root',		//username: kaka
-	'password' => '',		//password: 
+	'hostname' => '192.168.120.8',      //IP server
+	'username' => 'dorino',		//username: kaka
+	'password' => 'dorino77',		//password: 
 	'database' => 'perpustakaan',		//db utama yang digunakan
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
