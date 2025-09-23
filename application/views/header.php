@@ -98,6 +98,7 @@
 
 
             <!-- Divider -->
+            <hr class="sidebar-divider my-0">
 
             <!-- Edit Buku (Hanya Admin) -->
             <li class="nav-item">
@@ -120,6 +121,27 @@
                 </div>
             </li>
 
+
+
+            <!-- Divider -->
+            <hr class="sidebar-divider my-0">
+
+            <!-- Menu Labeling  -->
+            <li class="nav-item">
+                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLabel"
+                    aria-expanded="true" aria-controls="collapseLabel" id="menuLabel">
+                    <i class="fas fa-qrcode"></i>
+                    <span>Labeling</span>
+                </a>
+                <div id="collapseLabel" class="collapse" aria-labelledby="headingLabel" data-parent="#accordionSidebar">
+                    <div class="bg-white py-2 collapse-inner rounded">
+                        <h6 class="collapse-header">Labeling Buku:</h6>
+                        <a class="collapse-item" href="<?= base_url('cetak_label') ?>">Cetak label</a>
+                        <a class="collapse-item" href="<?= base_url('...') ?>">Cetak QR</a>
+                        <a class="collapse-item" href="<?= base_url('...') ?>">Cetak Barcode</a>
+                    </div>
+                </div>
+            </li>
 
 
             <!-- Divider -->

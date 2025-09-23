@@ -1,13 +1,5 @@
 <?php
 defined('BASEPATH') or exit('No direct script access allowed');
-
-//if (!isset($_SESSION["id_perpus"])) { //jika tidak ada id
-//    $this->session->set_flashdata('type', 'alert-danger');
-//    $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
-//    redirect();
-//    exit;
-//}
-
 ?>
 <!-- untuk daftar menu dst, cek header.php-->
 
@@ -51,6 +43,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                             <thead style="color: black;">
                                 <tr>
                                     <th style="width:10px">No</th>
+                                    <th style="width:80px">Cover</th>
                                     <th>Nama Buku</th>
                                     <th>Pengarang</th>
                                     <th>Penerbit</th>
@@ -94,7 +87,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
     <i class="fas fa-angle-up"></i>
 </a>
 
-<!-- Modal Detail Buku - PERBAIKAN ID DAN STRUKTUR -->
+<!-- Modal Detail Buku -->
 <div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -155,22 +148,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                             </td>
                         </tr>
                     </table>
-
-                    <!-- Additional Fields (Optional) -->
-                    <div id="additionalFields" style="display: none;">
-                        <table class="table table-bordered">
-                            <tr id="detailISBN" style="display: none;">
-                                <th style="width: 200px;">ISBN</th>
-                                <td id="detailISBNValue"></td>
-                            </tr>
-                        </table>
-                    </div>
-
-                    <!-- Description Field -->
-                    <div id="detailDeskripsi" style="display: none;">
-                        <h6><strong>Deskripsi:</strong></h6>
-                        <p id="detailDeskripsiText"></p>
-                    </div>
                 </div>
             </div>
 
@@ -184,9 +161,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
     </div>
 </div>
 
-
-
-<!-- Modal Edit Buku -->
+<!-- Modal Edit Buku - PERBAIKAN ACTION FORM -->
 <div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <div class="modal-content">
@@ -200,64 +175,62 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 </button>
             </div>
 
-            <!-- ⚡️ enctype wajib supaya bisa upload file -->
-            <form id="formEditBuku" method="post" action="<?= site_url('buku/update'); ?>" enctype="multipart/form-data">
+            <!-- ⚡️ PERBAIKAN: Action form menuju updateBuku method yang sudah diperbaiki -->
+            <form id="formEditBuku" method="post" action="<?= site_url('Controller/updateBuku'); ?>" enctype="multipart/form-data">
                 <div class="modal-body">
                     <input type="hidden" name="idBuku" id="editIdBuku">
 
                     <div class="form-group">
-                        <label for="editJudulBuku">Judul Buku</label>
+                        <label for="editJudulBuku">Judul Buku <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="judulBuku" id="editJudulBuku" required maxlength="255">
                     </div>
 
                     <div class="form-group">
-                        <label for="editPengarang">Pengarang</label>
+                        <label for="editPengarang">Pengarang <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="pengarang" id="editPengarang" required maxlength="255">
                     </div>
 
                     <div class="form-group">
-                        <label for="editPenerbit">Penerbit</label>
+                        <label for="editPenerbit">Penerbit <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="penerbit" id="editPenerbit" required maxlength="255">
                     </div>
 
                     <div class="form-group">
-                        <label for="editThnTerbit">Tahun Terbit</label>
+                        <label for="editThnTerbit">Tahun Terbit <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" name="thnTerbit" id="editThnTerbit" required min="1900" max="<?= date('Y'); ?>">
                     </div>
 
-                    <!-- Tambahan untuk Cover Buku -->
+                    <!-- Cover Buku dengan Validasi -->
                     <div class="form-group">
                         <label for="editCover">Cover Buku</label><br>
                         <img id="previewCover" src="" alt="Cover lama" class="img-thumbnail mb-2" style="max-height:150px; display:none;">
-                        <input type="file" class="form-control-file" name="cover_buku" id="editCover" accept="image/*">
-                        <small class="text-muted">Kosongkan jika tidak ingin mengganti cover</small>
+                        <input type="file" class="form-control-file" name="cover_buku" id="editCover" accept="image/jpeg,image/jpg,image/png,image/gif">
+                        <small class="text-muted">Format: JPEG, PNG, GIF. Maksimal 5MB. Kosongkan jika tidak ingin mengganti.</small>
                     </div>
+
+                    <!-- PDF Buku dengan Validasi -->
                     <div class="form-group">
-                        <label for="editPDFBuku">PDF Buku (Opsional)</label><br>
-                        <input type="file" class="form-control-file" name="pdf_buku" id="editPDFBuku" accept="application/pdf">
-                        <small class="text-muted">Hanya file PDF yang diperbolehkan.</small>
-                        <!-- Display the current PDF if exists -->
-                        <div id="previewPDF" style="margin-top: 10px; display: none;">
-                            <embed id="previewPDFEmbed" src="" width="100%" height="400px" type="application/pdf">
+                        <label for="editPDFBuku">PDF Buku</label><br>
+                        <div id="currentPDFInfo" style="display: none;" class="alert alert-info">
+                            <i class="fas fa-file-pdf"></i> PDF saat ini tersedia
                         </div>
+                        <input type="file" class="form-control-file" name="pdf_buku" id="editPDFBuku" accept="application/pdf">
+                        <small class="text-muted">Format: PDF. Maksimal 10MB. Kosongkan jika tidak ingin mengganti.</small>
                     </div>
+                </div>
 
-
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                            <i class="fas fa-times"></i> Batal
-                        </button>
-                        <button type="submit" class="btn btn-warning text-white">
-                            <i class="fas fa-save"></i> Simpan Perubahan
-                        </button>
-                    </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">
+                        <i class="fas fa-times"></i> Batal
+                    </button>
+                    <button type="submit" class="btn btn-warning text-white" id="submitEditBtn">
+                        <i class="fas fa-save"></i> Simpan Perubahan
+                    </button>
+                </div>
             </form>
         </div>
     </div>
 </div>
-
-
-
 
 <!-- JavaScript Libraries -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -280,11 +253,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
 <script type="text/javascript" src="vendor/xlsx/xlsx.fix.js"></script>
 
 <script>
-    // gunakan Javascript dan jQuery
-
-    $(document).ready(function() { // jika halaman web selesai diload, maka jalankan script ini
+    $(document).ready(function() {
         $('#menuMenu').trigger('click');
-
         getContoh1();
 
         $('#tabel').DataTable({
@@ -297,14 +267,13 @@ defined('BASEPATH') or exit('No direct script access allowed');
         });
     });
 
-    // PERBAIKAN Event handler untuk tombol detail modal
+    // Event handler untuk tombol detail modal
     $(document).on('click', '[data-target="#myModal"]', function(e) {
-        e.preventDefault(); // Mencegah default behavior
+        e.preventDefault();
 
         var idBuku = $(this).data('id');
-        console.log('ID Buku:', idBuku); // Debug log
+        console.log('ID Buku:', idBuku);
 
-        // Pastikan ID buku ada
         if (!idBuku) {
             alert('ID Buku tidak ditemukan!');
             return;
@@ -314,15 +283,9 @@ defined('BASEPATH') or exit('No direct script access allowed');
         $('#loadingSpinner').show();
         $('#bookDetail').hide();
         $('#errorMessage').hide();
-        $('#additionalFields').hide();
-        $('#detailDeskripsi').hide();
 
         // Reset semua field detail
-        $('#detailIdBuku').text('');
-        $('#detailJudulBuku').text('');
-        $('#detailPengarang').text('');
-        $('#detailPenerbit').text('');
-        $('#detailThnTerbit').text('');
+        $('#detailIdBuku, #detailJudulBuku, #detailPengarang, #detailPenerbit, #detailThnTerbit').text('');
         $('#detailCover').hide();
         $('#noCover').hide();
 
@@ -334,50 +297,32 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 idBuku: idBuku
             },
             dataType: "JSON",
-            timeout: 10000, // timeout 10 detik
+            timeout: 10000,
             success: function(response) {
-                console.log('Response:', response); // Debug log
+                console.log('Response:', response);
                 $('#loadingSpinner').hide();
 
                 if (response && response.status === 'success' && response.data) {
                     var data = response.data;
 
-                    // Populate modal dengan data wajib
                     $('#detailIdBuku').text(data.idBuku || idBuku);
                     $('#detailJudulBuku').text(data.judulBuku || '-');
                     $('#detailPengarang').text(data.pengarang || '-');
                     $('#detailPenerbit').text(data.penerbit || '-');
                     $('#detailThnTerbit').text(data.thnTerbit || '-');
 
-                    // Menampilkan Cover Buku jika ada
+                    // Menampilkan Cover Buku jika ada (BASE64)
                     if (data.cover_buku && data.cover_buku.trim() !== '') {
-                        var coverUrl = "<?= base_url(); ?>" + data.cover_buku;
-                        $('#detailCover').attr('src', coverUrl).show();
+                        // Jika base64
+                        if (data.cover_buku.indexOf('data:') === -1) {
+                            $('#detailCover').attr('src', 'data:image/jpeg;base64,' + data.cover_buku).show();
+                        } else {
+                            $('#detailCover').attr('src', data.cover_buku).show();
+                        }
                         $('#noCover').hide();
                     } else {
                         $('#detailCover').hide();
                         $('#noCover').show();
-                    }
-
-                    // Tampilkan field opsional jika ada datanya
-                    var hasAdditionalFields = false;
-                    if (data.isbn && data.isbn.trim() !== '') {
-                        $('#detailISBNValue').text(data.isbn);
-                        $('#detailISBN').show();
-                        hasAdditionalFields = true;
-                    } else {
-                        $('#detailISBN').hide();
-                    }
-
-                    // Tampilkan deskripsi jika ada
-                    if (data.deskripsi && data.deskripsi.trim() !== '') {
-                        $('#detailDeskripsiText').text(data.deskripsi);
-                        $('#detailDeskripsi').show();
-                    }
-
-                    // Tampilkan tabel field tambahan jika ada data
-                    if (hasAdditionalFields) {
-                        $('#additionalFields').show();
                     }
 
                     $('#bookDetail').fadeIn();
@@ -391,7 +336,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 }
             },
             error: function(xhr, status, error) {
-                console.error('AJAX Error:', status, error, xhr); // Debug log
+                console.error('AJAX Error:', status, error, xhr);
                 $('#loadingSpinner').hide();
 
                 var errorMessage = 'Terjadi kesalahan koneksi.';
@@ -401,8 +346,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                     errorMessage = 'Data tidak ditemukan atau URL tidak valid.';
                 } else if (xhr.status === 500) {
                     errorMessage = 'Terjadi kesalahan server internal.';
-                } else if (xhr.status === 0) {
-                    errorMessage = 'Tidak dapat terhubung ke server. Periksa koneksi internet.';
                 }
 
                 $('#errorText').text(errorMessage);
@@ -410,11 +353,10 @@ defined('BASEPATH') or exit('No direct script access allowed');
             }
         });
 
-        // Tampilkan modal
         $('#myModal').modal('show');
     });
 
-    // Event handler untuk tombol Edit
+    // Event handler untuk tombol Edit - PERBAIKAN
     $(document).on('click', '[data-target="#editModal"]', function(e) {
         e.preventDefault();
 
@@ -425,9 +367,10 @@ defined('BASEPATH') or exit('No direct script access allowed');
             return;
         }
 
-        // Reset form dulu
+        // Reset form dan preview
         $('#formEditBuku')[0].reset();
         $('#previewCover').hide();
+        $('#currentPDFInfo').hide();
 
         // Ambil data buku via AJAX
         $.ajax({
@@ -440,29 +383,31 @@ defined('BASEPATH') or exit('No direct script access allowed');
             success: function(response) {
                 if (response && response.status === 'success' && response.data) {
                     var data = response.data;
+
+                    // Populate form fields
                     $('#editIdBuku').val(data.idBuku || idBuku);
                     $('#editJudulBuku').val(data.judulBuku || '');
                     $('#editPengarang').val(data.pengarang || '');
                     $('#editPenerbit').val(data.penerbit || '');
                     $('#editThnTerbit').val(data.thnTerbit || '');
 
-                    // preview cover lama
-                    // Setelah data buku diambil melalui AJAX
+                    // Preview cover lama (BASE64)
                     if (data.cover_buku && data.cover_buku.trim() !== '') {
-                        $('#previewCover').attr('src', "<?= base_url(); ?>" + data.cover_buku).show();
-                    } else {
-                        $('#previewCover').hide();
+                        if (data.cover_buku.indexOf('data:') === -1) {
+                            $('#previewCover').attr('src', 'data:image/jpeg;base64,' + data.cover_buku).show();
+                        } else {
+                            $('#previewCover').attr('src', data.cover_buku).show();
+                        }
                     }
 
+                    // Info PDF yang ada
+                    if (data.pdf_buku && data.pdf_buku.trim() !== '') {
+                        $('#currentPDFInfo').show();
+                    }
 
-                    // Tampilkan modal edit
                     $('#editModal').modal('show');
                 } else {
-                    var errorMsg = "Gagal mengambil data buku";
-                    if (response && response.message) {
-                        errorMsg += ": " + response.message;
-                    }
-                    alert(errorMsg);
+                    alert("Gagal mengambil data buku: " + (response.message || "Unknown error"));
                 }
             },
             error: function(xhr, status, error) {
@@ -472,35 +417,48 @@ defined('BASEPATH') or exit('No direct script access allowed');
         });
     });
 
-
-    // PERBAIKAN menggunakan AJAX untuk membuat tabel dari data tabel
-    // AJAX (View) -> Controller -> Model -> dapat hasil
+    // AJAX untuk mengisi tabel
     function getContoh1() {
         var html = '';
         var no = 1;
 
         $.ajax({
-            url: "<?php echo base_url('Controller/contoh1'); ?>", // Sesuaikan dengan controller Anda
+            url: "<?php echo base_url('Controller/contoh1'); ?>",
             method: "GET",
             dataType: "JSON",
             async: false,
             success: function(data) {
-                console.log('Data loaded:', data); // Debug log
+                console.log('Data loaded:', data);
 
                 if (data && data.length > 0) {
                     for (var i = 0; i < data.length; i++) {
-
                         html += '<tr>';
-                        html += '<td>' + no + '</td>'; // nomor urut
-                        html += '<td>' + (data[i].judulBuku || '-') + '</td>'; // kolom judul
-                        html += '<td>' + (data[i].pengarang || '-') + '</td>'; // kolom pengarang
-                        html += '<td>' + (data[i].penerbit || '-') + '</td>'; // kolom penerbit
-                        html += '<td>' + (data[i].thnTerbit || '-') + '</td>'; // kolom tahun
+                        html += '<td>' + no + '</td>';
 
-                        // Kolom tombol modal dengan idBuku dan styling yang lebih baik
+                        // Kolom Cover Buku
+                        html += '<td>';
+                        if (data[i].cover_buku && data[i].cover_buku.trim() !== '') {
+                            // Jika base64
+                            var coverSrc = '';
+                            if (data[i].cover_buku.indexOf('data:') === -1) {
+                                coverSrc = 'data:image/jpeg;base64,' + data[i].cover_buku;
+                            } else {
+                                coverSrc = data[i].cover_buku;
+                            }
+                            html += '<img src="' + coverSrc + '" class="img-thumbnail" style="max-height:50px; max-width:40px; object-fit:cover;" alt="Cover">';
+                        } else {
+                            html += '<div class="text-center text-muted" style="font-size:12px;"><i class="fas fa-image"></i><br>No Cover</div>';
+                        }
+                        html += '</td>';
+
+                        html += '<td>' + (data[i].judulBuku || '-') + '</td>';
+                        html += '<td>' + (data[i].pengarang || '-') + '</td>';
+                        html += '<td>' + (data[i].penerbit || '-') + '</td>';
+                        html += '<td>' + (data[i].thnTerbit || '-') + '</td>';
+
+                        // Kolom tombol
                         html += '<td>';
 
-                        // Pastikan idBuku ada sebelum membuat tombol
                         if (data[i].idBuku) {
                             html += '<button type="button" class="btn btn-primary btn-sm shadow-sm mr-1" ';
                             html += 'data-toggle="modal" data-target="#myModal" data-id="' + data[i].idBuku + '" ';
@@ -508,9 +466,9 @@ defined('BASEPATH') or exit('No direct script access allowed');
                             html += '<i class="fas fa-eye"></i> Detail';
                             html += '</button>';
 
-                            // Tombol Edit (hanya untuk admin)
+                            // Tombol Edit
                             <?php if (isset($_SESSION['role']) && $_SESSION['role'] == 'admin'): ?>
-                                html += ' <button type="button" class="btn btn-warning btn-sm shadow-sm text-white" ';
+                                html += ' <button type="button" class="btn btn-warning btn-sm shadow-sm text-white mr-1" ';
                                 html += 'data-toggle="modal" data-target="#editModal" data-id="' + data[i].idBuku + '" ';
                                 html += 'title="Edit Buku">';
                                 html += '<i class="fas fa-edit"></i> Edit</button>';
@@ -521,16 +479,14 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
                         html += '</td>';
                         html += '</tr>';
-
                         no++;
                     }
                 } else {
-                    html = '<tr><td colspan="6" class="text-center text-muted">Tidak ada data buku</td></tr>';
+                    html = '<tr><td colspan="7" class="text-center text-muted">Tidak ada data buku</td></tr>';
                 }
 
                 $("#tbody").html(html);
 
-                // Refresh DataTables setelah data dimuat
                 if ($.fn.DataTable.isDataTable('#tabel')) {
                     $('#tabel').DataTable().columns.adjust().draw();
                 }
@@ -542,50 +498,89 @@ defined('BASEPATH') or exit('No direct script access allowed');
         });
     }
 
+    // Preview file yang dipilih untuk cover
+    $('#editCover').on('change', function(event) {
+        var file = event.target.files[0];
 
-    // kalau butuh input dari user
-    function getContoh2() {
-        var test = 'test';
-        // var test = $('#nama_input_id').val();
-
-        var url = "<?php echo base_url('Controller/contoh2?'); ?>"; // Perbaiki URL controller
-        var urlBaru = url + "inputAjax=" + test;
-
-        var html = '';
-        var no = 1;
-
-        $.ajax({
-            url: urlBaru,
-            method: "POST",
-            dataType: "JSON",
-            async: false,
-            success: function(data) {
-                for (var i = 0; i < data.length; i++) {
-
-                    html += '<tr>';
-                    html += '<td>' + no + '</td>';
-                    html += '<td></td>';
-                    html += '<td></td>';
-                    html += '<td></td>';
-                    html += '</tr>';
-
-                    no++;
-                }
-                $("#tbody").html(html);
-                $.fn.dataTable.tables({
-                    api: true
-                }).columns.adjust();
-            },
-            error: function(xhr, status, error) {
-                console.error('Error in getContoh2:', error);
+        if (file) {
+            // Validasi tipe file
+            var allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+            if (!allowedTypes.includes(file.type)) {
+                alert('Format file harus JPEG, PNG, atau GIF!');
+                $(this).val('');
+                $('#previewCover').hide();
+                return;
             }
-        });
-    }
 
-    // Helper function untuk format angka
-    function number_format(number) {
-        return new Intl.NumberFormat('id-ID').format(number);
-    }
+            // Validasi ukuran (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Ukuran file maksimal 5MB!');
+                $(this).val('');
+                $('#previewCover').hide();
+                return;
+            }
+
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                $('#previewCover').attr('src', e.target.result).show();
+            };
+            reader.readAsDataURL(file);
+        } else {
+            $('#previewCover').hide();
+        }
+    });
+
+    // Validasi file PDF
+    $('#editPDFBuku').on('change', function(event) {
+        var file = event.target.files[0];
+
+        if (file) {
+            // Validasi tipe file
+            if (file.type !== 'application/pdf') {
+                alert('File harus berformat PDF!');
+                $(this).val('');
+                return;
+            }
+
+            // Validasi ukuran (10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                alert('Ukuran file PDF maksimal 10MB!');
+                $(this).val('');
+                return;
+            }
+        }
+    });
+
+    // Validasi form sebelum submit
+    $('#formEditBuku').on('submit', function(e) {
+        var judulBuku = $('#editJudulBuku').val().trim();
+        var pengarang = $('#editPengarang').val().trim();
+        var penerbit = $('#editPenerbit').val().trim();
+        var thnTerbit = $('#editThnTerbit').val();
+
+        if (!judulBuku || !pengarang || !penerbit || !thnTerbit) {
+            e.preventDefault();
+            alert('Semua field wajib harus diisi!');
+            return false;
+        }
+
+        if (thnTerbit < 1900 || thnTerbit > <?= date('Y'); ?>) {
+            e.preventDefault();
+            alert('Tahun terbit harus antara 1900 dan <?= date('Y'); ?>!');
+            return false;
+        }
+
+        // Disable submit button to prevent double submission
+        $('#submitEditBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Menyimpan...');
+    });
+
+    // Error handler untuk gambar
+    $(document).on('error', '#detailCover, #previewCover', function() {
+        $(this).hide();
+        if ($(this).attr('id') === 'detailCover') {
+            $('#noCover').show();
+        }
+    });
 
     // Function untuk refresh data tabel
     function refreshTable() {
@@ -602,61 +597,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
             }
         });
     }
-
-    // Event handler untuk error gambar cover
-    $(document).on('error', '#detailCover, #previewCover', function() {
-        $(this).hide();
-        if ($(this).attr('id') === 'detailCover') {
-            $('#noCover').show();
-        }
-    });
-
-    // Event handler untuk memilih file cover buku dan menampilkan preview
-    $(document).ready(function() {
-        // Menambahkan event listener untuk input file
-        $('#editCover').on('change', function(event) {
-            // Ambil file yang dipilih
-            var file = event.target.files[0];
-
-            // Jika ada file yang dipilih
-            if (file) {
-                var reader = new FileReader();
-
-                // Setelah file dibaca, tampilkan preview
-                reader.onload = function(e) {
-                    $('#previewCover').attr('src', e.target.result).show(); // Set src dan tampilkan gambar
-                };
-
-                // Baca file gambar sebagai URL
-                reader.readAsDataURL(file);
-            } else {
-                // Jika tidak ada file yang dipilih, sembunyikan preview
-                $('#previewCover').hide();
-            }
-        });
-    });
-
-    // Event handler untuk memilih file PDF dan menampilkan preview
-    $('#editPDFBuku').on('change', function(event) {
-        var file = event.target.files[0];
-
-        // Jika ada file yang dipilih
-        if (file) {
-            var reader = new FileReader();
-
-            // Setelah file dibaca, tampilkan preview
-            reader.onload = function(e) {
-                $('#previewPDFEmbed').attr('src', e.target.result);
-                $('#previewPDF').show(); // Menampilkan preview PDF
-            };
-
-            // Baca file PDF sebagai URL
-            reader.readAsDataURL(file);
-        } else {
-            // Jika tidak ada file yang dipilih, sembunyikan preview
-            $('#previewPDF').hide();
-        }
-    });
 </script>
 
 </body>

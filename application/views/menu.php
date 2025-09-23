@@ -38,6 +38,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
               <thead style="color: black;">
                 <tr>
                   <th style="width:10px">No</th>
+                  <th>Cover Buku</th>
                   <th>Nama Buku</th>
                   <th>Pengarang</th>
                   <th>Penerbit</th>
@@ -184,63 +185,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
   </div>
 </div>
 
-<!-- Modal Edit Buku -->
-<div class="modal fade" id="editModal" tabindex="-1" role="dialog" aria-labelledby="editModalLabel" aria-hidden="true">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header bg-warning text-white">
-        <h5 class="modal-title" id="editModalLabel">
-          <i class="fas fa-edit"></i> Edit Buku
-        </h5>
-        <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-          <span aria-hidden="true">&times;</span>
-        </button>
-      </div>
-
-      <form id="formEditBuku" method="post" action="<?= site_url('buku/update'); ?>" enctype="multipart/form-data">
-        <div class="modal-body">
-          <input type="hidden" name="idBuku" id="editIdBuku">
-
-          <div class="form-group">
-            <label for="editJudulBuku">Judul Buku</label>
-            <input type="text" class="form-control" name="judulBuku" id="editJudulBuku" required maxlength="255">
-          </div>
-
-          <div class="form-group">
-            <label for="editPengarang">Pengarang</label>
-            <input type="text" class="form-control" name="pengarang" id="editPengarang" required maxlength="255">
-          </div>
-
-          <div class="form-group">
-            <label for="editPenerbit">Penerbit</label>
-            <input type="text" class="form-control" name="penerbit" id="editPenerbit" required maxlength="255">
-          </div>
-
-          <div class="form-group">
-            <label for="editThnTerbit">Tahun Terbit</label>
-            <input type="number" class="form-control" name="thnTerbit" id="editThnTerbit" required min="1900" max="<?= date('Y'); ?>">
-          </div>
-
-          <div class="form-group">
-            <label for="editCover">Cover Buku</label><br>
-            <img id="previewCover" src="" alt="Cover lama" class="img-thumbnail mb-2" style="max-height:150px; display:none;">
-            <input type="file" class="form-control-file" name="cover_buku" id="editCover" accept="image/*">
-            <small class="text-muted">Kosongkan jika tidak ingin mengganti cover</small>
-          </div>
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-dismiss="modal">
-            <i class="fas fa-times"></i> Batal
-          </button>
-          <button type="submit" class="btn btn-warning text-white">
-            <i class="fas fa-save"></i> Simpan Perubahan
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div>
 
 <!-- JavaScript Libraries -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -365,7 +309,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
     $('#detailQRCode').html('');
   }
 
-  // Function untuk populate data modal
+  // Function untuk populate data modal (UPDATED)
   function populateModalData(data, idBuku) {
     $('#detailIdBuku').text(data.idBuku || idBuku);
     $('#detailJudulBuku').text(data.judulBuku || '-');
@@ -373,10 +317,17 @@ defined('BASEPATH') or exit('No direct script access allowed');
     $('#detailPenerbit').text(data.penerbit || '-');
     $('#detailThnTerbit').text(data.thnTerbit || '-');
 
-    // Cover buku
+    // Cover buku - Updated untuk handle base64
     if (data.cover_buku && data.cover_buku.trim() !== '') {
-      var coverUrl = "<?= base_url(); ?>" + data.cover_buku;
-      $('#detailCover').attr('src', coverUrl).show();
+      // Check if it's base64 data or file path
+      if (data.cover_buku.startsWith('/') || data.cover_buku.startsWith('./') || data.cover_buku.startsWith('uploads/')) {
+        // It's a file path
+        var coverUrl = "<?= base_url(); ?>" + data.cover_buku.replace('./', '');
+        $('#detailCover').attr('src', coverUrl).show();
+      } else {
+        // It's base64 data
+        $('#detailCover').attr('src', 'data:image/jpeg;base64,' + data.cover_buku).show();
+      }
       $('#noCover').hide();
     } else {
       $('#detailCover').hide();
@@ -565,36 +516,112 @@ defined('BASEPATH') or exit('No direct script access allowed');
       dataType: "JSON",
       async: false,
       success: function(data) {
+        console.log('Response dari server:', data);
+
         if (data && data.length > 0) {
           for (var i = 0; i < data.length; i++) {
+            console.log('Processing item ' + i + ':', data[i]);
+            console.log('Cover data length:', data[i].cover_buku ? data[i].cover_buku.length : 0);
+
             html += '<tr>';
             html += '<td>' + no + '</td>';
+
+            // Cover Buku - FIXED untuk base64
+            html += '<td style="text-align: center;">';
+            if (data[i].cover_buku && data[i].cover_buku.trim() !== '') {
+              console.log('Creating base64 image for item ' + i);
+              // Format base64 image yang benar
+              html += '<img src="data:image/jpeg;base64,' + data[i].cover_buku + '" ';
+              html += 'alt="Cover ' + (data[i].judulBuku || 'Buku') + '" ';
+              html += 'class="img-thumbnail" ';
+              html += 'style="max-width: 80px; max-height: 100px; object-fit: cover; border: 1px solid #ddd; cursor: pointer;" ';
+              html += 'onerror="console.error(\'Error loading base64 image for: ' + (data[i].judulBuku || 'Unknown') + '\'); this.style.display=\'none\'; this.nextElementSibling.style.display=\'block\';" ';
+              html += 'onload="console.log(\'Successfully loaded image for: ' + (data[i].judulBuku || 'Unknown') + '\');" ';
+              html += 'title="Klik untuk memperbesar">';
+
+              // Fallback text jika gambar error
+              html += '<div style="display:none; color:#dc3545; font-size:11px; padding:5px;">';
+              html += '<i class="fas fa-exclamation-triangle"></i><br>Image Error';
+              html += '</div>';
+            } else {
+              console.log('No cover data for item ' + i);
+              html += '<div style="color:#6c757d; font-style:italic; font-size:12px; padding:10px;">';
+              html += '<i class="fas fa-image" style="font-size:24px; opacity:0.5;"></i><br>';
+              html += 'No Cover';
+              html += '</div>';
+            }
+            html += '</td>';
+
+            // Data buku lainnya
             html += '<td>' + (data[i].judulBuku || '-') + '</td>';
             html += '<td>' + (data[i].pengarang || '-') + '</td>';
             html += '<td>' + (data[i].penerbit || '-') + '</td>';
             html += '<td>' + (data[i].thnTerbit || '-') + '</td>';
-            html += '<td>';
 
+            // Aksi buttons
+            html += '<td>';
             if (data[i].idBuku) {
+              html += '<div class="btn-group" role="group">';
+
+              // Detail button
               html += '<button type="button" class="btn btn-primary btn-sm shadow-sm mr-1" ';
               html += 'data-toggle="modal" data-target="#myModal" data-id="' + data[i].idBuku + '" ';
               html += 'title="Lihat Detail Buku">';
               html += '<i class="fas fa-eye"></i> Detail';
               html += '</button>';
+              html += '</div>';
             }
-
             html += '</td>';
+
             html += '</tr>';
             no++;
           }
+        } else {
+          html += '<tr><td colspan="7" class="text-center text-muted">Tidak ada data buku</td></tr>';
+          console.log('Data kosong atau tidak ada');
         }
+
         $("#tbody").html(html);
+        console.log('Table updated successfully');
       },
       error: function(xhr, status, error) {
-        console.error('Error loading table data:', error);
+        console.error('AJAX Error:');
+        console.error('Status:', status);
+        console.error('Error:', error);
+        console.error('Response Text:', xhr.responseText);
+
+        $("#tbody").html('<tr><td colspan="7" class="text-center text-danger"><i class="fas fa-exclamation-triangle"></i> Error memuat data</td></tr>');
       }
     });
   }
+
+
+
+
+  // Function untuk handle error gambar cover di tabel
+  function handleCoverError(imgElement) {
+    console.error('Error loading image:', imgElement.src);
+
+    // Hide the broken image
+    imgElement.style.display = 'none';
+
+    // Show fallback
+    var fallback = imgElement.nextElementSibling;
+    if (fallback && fallback.classList.contains('cover-fallback')) {
+      fallback.style.display = 'block';
+    }
+  }
+
+  // Event handler untuk klik pada cover di tabel (opsional - untuk memperbesar)
+  $(document).on('click', '.table-cover-img', function() {
+    var bookId = $(this).data('book-id');
+    if (bookId) {
+      // Trigger modal detail
+      $('[data-target="#myModal"][data-id="' + bookId + '"]').click();
+    }
+  });
+
+
 
   // Event handler untuk cleanup saat modal ditutup
   $('#myModal').on('hidden.bs.modal', function() {
