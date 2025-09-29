@@ -9,7 +9,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 <i class="fa fa-bars"></i>
             </button>
             <ul class="navbar-nav ml-auto">
-                <img src="img/kanisius.png">
+                <img src="<?php echo base_url('img/kanisius.png'); ?>">
             </ul>
         </nav>
 

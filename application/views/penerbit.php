@@ -9,7 +9,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 <i class="fa fa-bars"></i>
             </button>
             <ul class="navbar-nav ml-auto">
-                <img src="img/kanisius.png">
+                <img src="<?php echo base_url('img/kanisius.png'); ?>">
             </ul>
         </nav>
 
@@ -19,7 +19,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
             </div>
             <div class="d-sm-flex align-items-center justify-content-between mb-4">
                 <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-primary btn-lm mr-3" id="btnTambahPenerbit" onclick="window.location.href='<?php echo base_url('tambah_penerbit'); ?>'">
+                    <button type="button" class="btn btn-primary btn-lm mr-3" id="btnTambahPenerbit" onclick="window.location.href='<?php echo base_url('tambah/penerbit'); ?>'">
                         <i class="fas fa-plus"></i> Tambah Penerbit
                     </button>
                 </div>
@@ -416,7 +416,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
         console.log('Edit penerbit ID:', pnbID);
 
         // Redirect ke halaman edit penerbit
-        window.location.href = "<?php echo base_url('Controller/formEditPenerbit/'); ?>" + pnbID;
+        window.location.href = "<?php echo base_url('Edit/Penerbit/'); ?>" + pnbID;
     }
 
     // Function untuk refresh data

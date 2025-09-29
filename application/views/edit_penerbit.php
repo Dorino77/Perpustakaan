@@ -9,7 +9,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 <i class="fa fa-bars"></i>
             </button>
             <ul class="navbar-nav ml-auto">
-                <img src="img/kanisius.png">
+                <img src="<?= base_url('img/kanisius.png') ?>">
             </ul>
         </nav>
 
@@ -17,7 +17,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
             <div class="d-sm-flex align-items-center justify-content-between mb-4">
                 <h1 class="h3 mb-0 text-gray-800">Edit Penerbit</h1>
                 <div class="d-flex">
-                    <a href="<?php echo base_url('penerbit'); ?>" class="btn btn-secondary mr-2">
+                    <a href="<?php echo base_url('penerbit'); ?>" class="btn btn-danger mr-2">
                         <i class="fas fa-arrow-left"></i> Kembali
                     </a>
                 </div>
@@ -38,13 +38,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
             <!-- Form Edit Penerbit -->
             <div class="row">
-                <div class="col-lg-8">
+                <div class="col-lg-12">
                     <div class="card shadow">
-                        <div class="card-header py-3">
-                            <h6 class="m-0 font-weight-bold text-warning">
-                                <i class="fas fa-edit"></i> Form Edit Penerbit
-                            </h6>
-                        </div>
                         <div class="card-body">
                             <?php if (isset($penerbit) && !empty($penerbit)): ?>
                                 <form action="<?php echo base_url('Controller/updatePenerbit'); ?>" method="post" id="formEditPenerbit">
@@ -52,96 +47,82 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     <!-- Hidden ID -->
                                     <input type="hidden" name="pnbID" value="<?= htmlspecialchars($penerbit['pnbID']) ?>">
 
-                                    <!-- Info Penerbit -->
-                                    <div class="alert alert-info">
-                                        <h6><i class="fas fa-info-circle"></i> Informasi Penerbit</h6>
-                                        <p class="mb-0">
-                                            <strong>Kode:</strong> <?= htmlspecialchars($penerbit['pnbID']) ?><br>
-                                            <strong>Nama Lama:</strong> <?= htmlspecialchars($penerbit['pnbNama']) ?>
-                                        </p>
-                                    </div>
-
                                     <!-- Nama Penerbit -->
-                                    <div class="form-group">
-                                        <label for="pnbNama" class="form-label">
+                                    <div class="form-group row">
+                                        <label for="pnbNama" class="col-sm-3 col-form-label">
                                             <strong>Nama Penerbit <span class="text-danger">*</span></strong>
                                         </label>
-                                        <input type="text"
-                                            class="form-control"
-                                            id="pnbNama"
-                                            name="pnbNama"
-                                            placeholder="Masukkan nama penerbit"
-                                            value="<?= htmlspecialchars(set_value('pnbNama', $penerbit['pnbNama'])) ?>"
-                                            required>
-                                        <small class="form-text text-muted">
-                                            <i class="fas fa-info-circle"></i> Nama lengkap penerbit (maksimal 255 karakter)
-                                        </small>
+                                        <div class="col-sm-9">
+                                            <input type="text"
+                                                class="form-control"
+                                                id="pnbNama"
+                                                name="pnbNama"
+                                                placeholder="Masukkan nama penerbit"
+                                                value="<?= htmlspecialchars(set_value('pnbNama', $penerbit['pnbNama'])) ?>"
+                                                required>
+                                            <small class="form-text text-muted">
+                                                <i class="fas fa-info-circle"></i> Nama lengkap penerbit (maksimal 255 karakter)
+                                            </small>
+                                        </div>
                                     </div>
 
-                                    <!-- Alamat Penerbit -->
-                                    <div class="form-group">
-                                        <label for="pnbAlamat" class="form-label">
+                                    <!-- Alamat -->
+                                    <div class="form-group row">
+                                        <label for="pnbAlamat" class="col-sm-3 col-form-label">
                                             <strong>Alamat <span class="text-danger">*</span></strong>
                                         </label>
-                                        <textarea class="form-control"
-                                            id="pnbAlamat"
-                                            name="pnbAlamat"
-                                            rows="3"
-                                            placeholder="Masukkan alamat lengkap penerbit"
-                                            required><?= htmlspecialchars(set_value('pnbAlamat', $penerbit['pnbAlamat'])) ?></textarea>
-                                        <small class="form-text text-muted">
-                                            <i class="fas fa-info-circle"></i> Alamat lengkap penerbit (maksimal 500 karakter)
-                                        </small>
+                                        <div class="col-sm-9">
+                                            <textarea class="form-control"
+                                                id="pnbAlamat"
+                                                name="pnbAlamat"
+                                                rows="3"
+                                                placeholder="Masukkan alamat lengkap penerbit"
+                                                required><?= htmlspecialchars(set_value('pnbAlamat', $penerbit['pnbAlamat'])) ?></textarea>
+                                            <small class="form-text text-muted">
+                                                <i class="fas fa-info-circle"></i> Alamat lengkap penerbit (maksimal 500 karakter)
+                                            </small>
+                                        </div>
                                     </div>
 
                                     <!-- Kota -->
-                                    <div class="form-group">
-                                        <label for="pnbKota" class="form-label">
+                                    <div class="form-group row">
+                                        <label for="pnbKota" class="col-sm-3 col-form-label">
                                             <strong>Kota <span class="text-danger">*</span></strong>
                                         </label>
-                                        <select class="form-control"
-                                            id="pnbKota"
-                                            name="pnbKota"
-                                            required>
-                                            <option value="">-- Pilih Kota --</option>
-                                            <?php if (isset($kota_list) && !empty($kota_list)): ?>
-                                                <?php foreach ($kota_list as $kota): ?>
-                                                    <option value="<?= htmlspecialchars($kota['kotaKode']) ?>"
-                                                        <?php
-                                                        $selected_kota = set_value('pnbKota', $penerbit['pnbKota']);
-                                                        echo ($kota['kotaKode'] == $selected_kota) ? 'selected' : '';
-                                                        ?>>
-                                                        <?= htmlspecialchars($kota['kotaNama'] . ' - ' . $kota['propNama']) ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            <?php else: ?>
-                                                <option value="" disabled>Tidak ada data kota tersedia</option>
-                                            <?php endif; ?>
-                                        </select>
-                                        <small class="form-text text-muted">
-                                            <i class="fas fa-info-circle"></i> Pilih kota tempat penerbit berada
-                                        </small>
+                                        <div class="col-sm-9">
+                                            <select class="form-control" id="pnbKota" name="pnbKota" required>
+                                                <option value="">-- Pilih Kota --</option>
+                                                <?php if (isset($kota_list) && !empty($kota_list)): ?>
+                                                    <?php foreach ($kota_list as $kota): ?>
+                                                        <option value="<?= htmlspecialchars($kota['kotaKode']) ?>"
+                                                            <?php
+                                                            $selected_kota = set_value('pnbKota', $penerbit['pnbKota']);
+                                                            echo ($kota['kotaKode'] == $selected_kota) ? 'selected' : '';
+                                                            ?>>
+                                                            <?= htmlspecialchars($kota['kotaNama'] . ' - ' . $kota['propNama']) ?>
+                                                        </option>
+                                                    <?php endforeach; ?>
+                                                <?php else: ?>
+                                                    <option value="" disabled>Tidak ada data kota tersedia</option>
+                                                <?php endif; ?>
+                                            </select>
+                                            <small class="form-text text-muted">
+                                                <i class="fas fa-info-circle"></i> Pilih kota tempat penerbit berada
+                                            </small>
+                                        </div>
                                     </div>
 
                                     <hr>
 
                                     <!-- Buttons -->
-                                    <div class="form-group">
-                                        <div class="d-flex justify-content-between">
-                                            <button type="button"
-                                                class="btn btn-secondary"
-                                                onclick="window.location.href='<?php echo base_url('Controller/formPenerbit'); ?>'">
-                                                <i class="fas fa-times"></i> Batal
+                                    <div class="form-group row">
+                                        <div class="col-sm-9 offset-sm-3 d-flex justify-content-end">
+                                            <button type="reset" class="btn btn-secondary mr-2">
+                                                <i class="fas fa-undo"></i> Reset
                                             </button>
-
-                                            <div>
-                                                <button type="button" class="btn btn-info mr-2" id="btnReset">
-                                                    <i class="fas fa-undo"></i> Reset ke Data Asli
-                                                </button>
-                                                <button type="submit" class="btn btn-warning" id="btnSubmit">
-                                                    <i class="fas fa-save"></i> Update Penerbit
-                                                </button>
-                                            </div>
+                                            <button type="submit" class="btn btn-primary">
+                                                <i class="fas fa-save"></i> Simpan Penerbit
+                                            </button>
                                         </div>
                                     </div>
 
@@ -155,62 +136,10 @@ defined('BASEPATH') or exit('No direct script access allowed');
                         </div>
                     </div>
                 </div>
-
-                <!-- Info Panel -->
-                <div class="col-lg-4">
-                    <div class="card shadow">
-                        <div class="card-header py-3">
-                            <h6 class="m-0 font-weight-bold text-warning">
-                                <i class="fas fa-info-circle"></i> Informasi Edit
-                            </h6>
-                        </div>
-                        <div class="card-body">
-                            <div class="alert alert-warning">
-                                <h6><i class="fas fa-exclamation-triangle"></i> Petunjuk Edit:</h6>
-                                <ul class="mb-0">
-                                    <li>Semua field bertanda (*) wajib diisi</li>
-                                    <li>Nama penerbit harus unik (tidak boleh sama dengan penerbit lain)</li>
-                                    <li>Alamat harus lengkap dan jelas</li>
-                                    <li>Pilih kota sesuai lokasi penerbit</li>
-                                </ul>
-                            </div>
-
-                            <div class="alert alert-info">
-                                <h6><i class="fas fa-lightbulb"></i> Tips:</h6>
-                                <ul class="mb-0">
-                                    <li>Periksa kembali perubahan sebelum menyimpan</li>
-                                    <li>Gunakan tombol "Reset ke Data Asli" untuk mengembalikan nilai awal</li>
-                                    <li>Pastikan data yang diubah sudah benar</li>
-                                </ul>
-                            </div>
-
-                            <?php if (isset($penerbit) && !empty($penerbit)): ?>
-                                <div class="alert alert-secondary">
-                                    <h6><i class="fas fa-database"></i> Data Saat Ini:</h6>
-                                    <table class="table table-sm table-borderless mb-0">
-                                        <tr>
-                                            <td style="width: 30%;"><strong>ID:</strong></td>
-                                            <td><?= htmlspecialchars($penerbit['pnbID']) ?></td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Nama:</strong></td>
-                                            <td><?= htmlspecialchars($penerbit['pnbNama']) ?></td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Kota:</strong></td>
-                                            <td><?= htmlspecialchars($penerbit['kotaNama'] ?? 'Tidak diketahui') ?></td>
-                                        </tr>
-                                        <tr>
-                                            <td><strong>Provinsi:</strong></td>
-                                            <td><?= htmlspecialchars($penerbit['propNama'] ?? 'Tidak diketahui') ?></td>
-                                        </tr>
-                                    </table>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </div>
             </div>
+
+
+
         </div>
     </div>
 

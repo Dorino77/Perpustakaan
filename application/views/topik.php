@@ -19,7 +19,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
             </div>
             <div class="d-sm-flex align-items-center justify-content-between mb-4">
                 <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-primary btn-lm mr-3" id="btnTambahTopik" onclick="window.location.href='<?php echo base_url('tambah_topik'); ?>'">
+                    <button type="button" class="btn btn-primary btn-lm mr-3" id="btnTambahTopik" onclick="window.location.href='<?php echo base_url('tambah/topik'); ?>'">
                         <i class="fas fa-plus"></i> Tambah Topik
                     </button>
 
@@ -405,7 +405,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
         console.log('Edit topik ID:', topikID);
 
         // Redirect ke halaman edit topik
-        window.location.href = "<?php echo base_url('edit_topik/'); ?>" + topikID;
+        window.location.href = "<?php echo base_url('edit/topik/'); ?>" + topikID;
     }
 
     // Function untuk refresh data

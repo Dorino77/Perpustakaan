@@ -10,15 +10,13 @@
     <meta name="author" content="">
 
     <title>Perpustakaan PT Kanisius</title>
-    <link rel="icon" href="img/icon.png">
+    <link rel="icon" href="<?= base_url('img/icon.png') ?>">
 
-    <link href="vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
-    <link
-        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
-        rel="stylesheet">
+    <link href="<?= base_url('vendor/fontawesome-free/css/all.min.css') ?>" rel="stylesheet" type="text/css">
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
 
-    <link href="css/sb-admin-2.css" rel="stylesheet">
-    <link rel="stylesheet" href="css/modal-login.css">
+    <link href="<?= base_url('css/sb-admin-2.css') ?>" rel="stylesheet">
+    <link rel="stylesheet" href="<?= base_url('css/modal-login.css') ?>">
 
     <!-- CSS jika diperlukan -->
     <style>
@@ -166,6 +164,7 @@
             </li>
 
         </ul>
+
         <script src="<?= base_url('vendor/jquery/jquery.min.js') ?>"></script>
         <script src="<?= base_url('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
         <script src="<?= base_url('vendor/jquery-easing/jquery.easing.min.js') ?>"></script>

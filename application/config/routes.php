@@ -10,9 +10,9 @@ $route['logout'] = 'Controller/logout';
 $route['menu'] = 'Controller/menu';
 
 $route['topik'] = 'Controller/formTopik';
-$route['tambah_topik'] = 'Controller/formTambahTopik';
+$route['tambah/topik'] = 'Controller/formTambahTopik';
 $route['simpan_topik'] = 'Controller/tambahTopik';
-$route['edit_topik/(:num)'] = 'Controller/formEditTopik/$1'; // Route untuk form edit topik
+$route['edit/topik/(:num)'] = 'Controller/formEditTopik/$1'; // Route untuk form edit topik
 $route['update_topik'] = 'Controller/updateTopik'; // Route untuk proses update top
 
 
@@ -21,13 +21,13 @@ $route['penerbit'] = 'Controller/formPenerbit';                    // GET - Hala
 $route['Controller/formPenerbit'] = 'Controller/formPenerbit';     // GET - Halaman utama penerbit (explicit)
 
 // Routes untuk tambah penerbit
-$route['tambah_penerbit'] = 'Controller/formTambahPenerbit';       // GET - Form tambah penerbit
+$route['tambah/penerbit'] = 'Controller/formTambahPenerbit';       // GET - Form tambah penerbit
 $route['Controller/formTambahPenerbit'] = 'Controller/formTambahPenerbit'; // GET - Form tambah penerbit (explicit)
 $route['Controller/tambahPenerbit'] = 'Controller/tambahPenerbit'; // POST - Proses tambah penerbit
 
 // Routes untuk edit penerbit
 $route['edit_penerbit/(:num)'] = 'Controller/formEditPenerbit/$1'; // GET - Form edit penerbit
-$route['Controller/formEditPenerbit/(:num)'] = 'Controller/formEditPenerbit/$1'; // GET - Form edit penerbit (explicit)
+$route['Edit/Penerbit/(:num)'] = 'Controller/formEditPenerbit/$1'; // GET - Form edit penerbit (explicit)
 $route['Controller/updatePenerbit'] = 'Controller/updatePenerbit'; // POST - Proses update penerbit
 
 // Routes untuk AJAX endpoints penerbit
