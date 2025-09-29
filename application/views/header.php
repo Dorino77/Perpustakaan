@@ -92,6 +92,8 @@
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Buku:</h6>
                         <a class="collapse-item" href="<?= base_url('menu') ?>">Daftar Buku</a>
+                        <a class="collapse-item" href="<?= base_url('topik') ?>">Topik Buku</a>
+                        <a class="collapse-item" href="<?= base_url('penerbit') ?>">Penerbit</a>
                     </div>
                 </div>
             </li>
@@ -130,15 +132,15 @@
             <li class="nav-item">
                 <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseLabel"
                     aria-expanded="true" aria-controls="collapseLabel" id="menuLabel">
-                    <i class="fas fa-qrcode"></i>
-                    <span>Labeling</span>
+                    <i class="fas fa-cogs"></i>
+                    <span>Tools</span>
                 </a>
                 <div id="collapseLabel" class="collapse" aria-labelledby="headingLabel" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Labeling Buku:</h6>
                         <a class="collapse-item" href="<?= base_url('cetak_label') ?>">Cetak label</a>
                         <a class="collapse-item" href="<?= base_url('...') ?>">Cetak QR</a>
-                        <a class="collapse-item" href="<?= base_url('...') ?>">Cetak Barcode</a>
+                        <a class="collapse-item" href="<?= base_url('cetak_barcode') ?>">Cetak Barcode</a>
                     </div>
                 </div>
             </li>

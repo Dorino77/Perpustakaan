@@ -1,18 +1,18 @@
 <?php
-defined('BASEPATH') OR exit('No direct script access allowed');
+defined('BASEPATH') or exit('No direct script access allowed');
 
 $active_group = 'default';
 $query_builder = TRUE;
 
 $db['default'] = array(
 	'dsn'	=> '',
-	'hostname' => '192.168.120.8',      //IP server
-	'username' => 'dorino',		//username: kaka
-	'password' => 'dorino77',		//password: 
-	'database' => 'perpustakaan',		//db utama yang digunakan
+	'hostname' => '202.65.121.155',      //IP server
+	'username' => 'mbkm2025',		//username: kaka
+	'password' => '@kupasT1Bisa',		//password: 
+	'database' => 'db_kbs_intranet',		//db utama yang digunakan
 	'dbdriver' => 'mysqli',
 	'dbprefix' => '',
-	'pconnect' => TRUE,
+	'pconnect' => FALSE,
 	'db_debug' => (ENVIRONMENT !== 'production'),
 	'cache_on' => FALSE,
 	'cachedir' => '',

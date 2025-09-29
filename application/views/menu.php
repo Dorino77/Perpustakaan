@@ -158,7 +158,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
             </tr>
           </table>
 
-          <!-- Additional Fields -->
+          <!-- ISBN Fields -->
           <div id="additionalFields" style="display: none;">
             <table class="table table-bordered">
               <tr id="detailISBN" style="display: none;">
@@ -317,16 +317,13 @@ defined('BASEPATH') or exit('No direct script access allowed');
     $('#detailPenerbit').text(data.penerbit || '-');
     $('#detailThnTerbit').text(data.thnTerbit || '-');
 
-    // Cover buku - Updated untuk handle base64
+    // Menampilkan Cover Buku jika ada (BASE64)
     if (data.cover_buku && data.cover_buku.trim() !== '') {
-      // Check if it's base64 data or file path
-      if (data.cover_buku.startsWith('/') || data.cover_buku.startsWith('./') || data.cover_buku.startsWith('uploads/')) {
-        // It's a file path
-        var coverUrl = "<?= base_url(); ?>" + data.cover_buku.replace('./', '');
-        $('#detailCover').attr('src', coverUrl).show();
-      } else {
-        // It's base64 data
+      // Jika base64
+      if (data.cover_buku.indexOf('data:') === -1) {
         $('#detailCover').attr('src', 'data:image/jpeg;base64,' + data.cover_buku).show();
+      } else {
+        $('#detailCover').attr('src', data.cover_buku).show();
       }
       $('#noCover').hide();
     } else {

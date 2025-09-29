@@ -15,7 +15,6 @@ if ($this->session->userdata('role') != 'admin') {
     $this->session->set_flashdata('pesan', 'Anda tidak memiliki akses menambah buku');
     redirect('menu'); // Redirect ke menu jika bukan admin
 }
-
 ?>
 
 <!-- Content continues from header.php -->
@@ -58,7 +57,35 @@ if ($this->session->userdata('role') != 'admin') {
                             </h6>
                         </div>
                         <div class="card-body">
-                            <form id="formTambahBuku" method="POST" action="<?= base_url('Controller/tambahBuku') ?>" enctype="multipart/form-data">
+                            <!-- TAMBAHKAN novalidate UNTUK MENGHINDARI HTML5 VALIDATION -->
+                            <form id="formTambahBuku" method="POST" action="<?= base_url('Controller/tambahBuku') ?>" enctype="multipart/form-data" novalidate>
+
+                                <!-- ISBN Field -->
+                                <div class="form-group">
+                                    <label for="isbn" class="col-form-label font-weight-bold">
+                                        <i class="fas fa-barcode text-info"></i> ISBN (Nomor Identifikasi Buku) <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <div class="input-group-prepend">
+                                            <span class="input-group-text"><i class="fas fa-hashtag"></i></span>
+                                        </div>
+                                        <input type="text"
+                                            class="form-control <?= form_error('isbn') ? 'is-invalid' : '' ?>"
+                                            id="isbn" name="isbn"
+                                            placeholder="Contoh: 9781234567890 (13 digit)"
+                                            value="<?= set_value('isbn') ?>">
+                                    </div>
+                                    <small class="form-text text-muted">
+                                        ISBN wajib berisi <strong>13 digit angka</strong> tanpa spasi atau tanda lain. <br>
+                                        Contoh: <code>9781234567890</code>
+                                    </small>
+                                    <?php if (form_error('isbn')): ?>
+                                        <div class="invalid-feedback"><?= form_error('isbn') ?></div>
+                                    <?php endif; ?>
+                                    <div class="invalid-feedback" id="isbn-error"></div>
+                                </div>
+
+
                                 <div class="form-group">
                                     <label for="judulBuku" class="col-form-label font-weight-bold">
                                         <i class="fas fa-book text-primary"></i> Judul Buku <span class="text-danger">*</span>
@@ -114,6 +141,31 @@ if ($this->session->userdata('role') != 'admin') {
                                     <?php endif; ?>
                                 </div>
 
+                                <!-- Classification Dropdown Field -->
+                                <div class="form-group">
+                                    <label for="klasifikasi" class="col-form-label font-weight-bold">
+                                        <i class="fas fa-tag text-purple"></i> Klasifikasi <span class="text-danger">*</span>
+                                    </label>
+                                    <select class="form-control <?= form_error('klasifikasi') ? 'is-invalid' : '' ?>"
+                                        id="klasifikasi" name="klasifikasi" required>
+                                        <option value="">-- Pilih Klasifikasi --</option>
+                                        <?php if (isset($klasifikasi_list) && !empty($klasifikasi_list)): ?>
+                                            <?php foreach ($klasifikasi_list as $klasifikasi): ?>
+                                                <option value="<?= htmlspecialchars($klasifikasi['kode'], ENT_QUOTES, 'UTF-8') ?>"
+                                                    <?= set_select('klasifikasi', $klasifikasi['kode']) ?>>
+                                                    <?= htmlspecialchars($klasifikasi['kode'] . ' - ' . $klasifikasi['deskripsi'], ENT_QUOTES, 'UTF-8') ?>
+                                                </option>
+                                            <?php endforeach; ?>
+                                        <?php else: ?>
+                                            <option value="" disabled>Tidak ada data klasifikasi</option>
+                                        <?php endif; ?>
+                                    </select>
+                                    <small class="form-text text-muted">Pilih kategori klasifikasi sesuai Dewey Decimal Classification (DDC)</small>
+                                    <?php if (form_error('klasifikasi')): ?>
+                                        <div class="invalid-feedback"><?= form_error('klasifikasi') ?></div>
+                                    <?php endif; ?>
+                                </div>
+
                                 <div class="form-group">
                                     <label for="cover_buku" class="col-form-label font-weight-bold">
                                         <i class="fas fa-image text-success"></i> Cover Buku <span class="text-danger">*</span>
@@ -136,7 +188,6 @@ if ($this->session->userdata('role') != 'admin') {
                                         <embed id="preview_pdf_embed" src="" width="100%" height="400px" type="application/pdf">
                                     </div>
                                 </div>
-
 
                                 <hr class="my-4">
                                 <div class="d-flex justify-content-between flex-wrap">
@@ -185,50 +236,143 @@ if ($this->session->userdata('role') != 'admin') {
     $(document).ready(function() {
         // Trigger menu buku untuk highlight navigation
         $('#menuBuku').trigger('click');
+
+        // Enhanced search/filter functionality for classification dropdown
+        $('#klasifikasi').select2({
+            placeholder: "-- Pilih Klasifikasi DDC --",
+            allowClear: true,
+            width: '100%'
+        });
     });
-</script>
 
-<script>
-    document.getElementById("cover_buku").onchange = function() {
-        if (this.files[0].size > 2097152) { // >2MB
-            alert("Ukuran gambar terlalu besar! Maks 2MB.");
+    // Auto format ISBN input (hapus semua non-angka)
+    $('#isbn').on('input', function() {
+        let value = $(this).val().replace(/[^0-9]/g, ''); // hanya angka
+        // Batasi 13 digit saja
+        if (value.length > 13) {
+            value = value.substring(0, 13);
+        }
+        $(this).val(value);
+    });
+
+    // ISBN Input Validation - Harus 13 digit angka
+    $('#isbn').on('input blur', function() {
+        const isbn = $(this).val().trim();
+        const isbnField = $(this);
+        const errorDiv = $('#isbn-error');
+
+        if (isbn === '') {
+            isbnField.removeClass('is-invalid is-valid');
+            errorDiv.text('');
+            return;
+        }
+
+        if (!/^\d{13}$/.test(isbn)) {
+            isbnField.addClass('is-invalid').removeClass('is-valid');
+            errorDiv.text('ISBN harus tepat 13 digit angka.');
+            return;
+        }
+
+        // Valid
+        isbnField.addClass('is-valid').removeClass('is-invalid');
+        errorDiv.text('ISBN valid (13 digit).');
+    });
+
+    // Form validation - cek ISBN 13 digit
+    $('#formTambahBuku').on('submit', function(e) {
+        var isbn = $('#isbn').val().trim();
+        var klasifikasi = $('#klasifikasi').val();
+
+        if (!/^\d{13}$/.test(isbn)) {
+            e.preventDefault();
+            alert('ISBN wajib tepat 13 digit angka.');
+            $('#isbn').focus();
+            return false;
+        }
+
+        if (!klasifikasi) {
+            e.preventDefault();
+            alert('Harap pilih klasifikasi DDC untuk buku ini.');
+            $('#klasifikasi').focus();
+            return false;
+        }
+    });
+
+    // Reset form handler
+    $('button[type="reset"]').on('click', function() {
+        // Reset validation states
+        $('.form-control').removeClass('is-valid is-invalid');
+        $('#isbn-error').text('');
+        $('#preview_img').hide();
+        $('#preview_pdf').hide();
+    });
+
+    // Preview gambar cover
+    $(document).on('change', '#cover_buku', function() {
+        const file = this.files[0];
+
+        if (!file) {
+            $('#preview_img').hide();
+            return;
+        }
+
+        // Validasi ukuran file (max 2MB)
+        if (file.size > 2097152) {
+            alert("Ukuran gambar terlalu besar! Maksimal 2MB.");
             this.value = "";
-        } else {
-            readURL(this);
+            $('#preview_img').hide();
+            return;
         }
-    };
 
-    function readURL(input) {
-        if (input.files && input.files[0]) {
-            var reader = new FileReader();
-            reader.onload = function(e) {
-                document.getElementById('preview_img').style.display = 'block';
-                document.getElementById('preview_img').src = e.target.result;
-            };
-            reader.readAsDataURL(input.files[0]);
+        // Validasi tipe file
+        const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+            alert("Format file tidak didukung! Gunakan JPEG, PNG, atau GIF.");
+            this.value = "";
+            $('#preview_img').hide();
+            return;
         }
-    }
 
-    // Menampilkan preview PDF
-    $('#pdf_buku').on('change', function(event) {
-        var file = event.target.files[0];
+        // Tampilkan preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            $('#preview_img').attr('src', e.target.result).show();
+        };
+        reader.readAsDataURL(file);
+    });
 
-        // Jika ada file yang dipilih
-        if (file) {
-            var reader = new FileReader();
+    // Preview PDF
+    $(document).on('change', '#pdf_buku', function() {
+        const file = this.files[0];
 
-            // Setelah file dibaca, tampilkan preview
-            reader.onload = function(e) {
-                $('#preview_pdf_embed').attr('src', e.target.result);
-                $('#preview_pdf').show(); // Menampilkan preview PDF
-            };
-
-            // Baca file PDF sebagai URL
-            reader.readAsDataURL(file);
-        } else {
-            // Jika tidak ada file yang dipilih, sembunyikan preview
+        if (!file) {
             $('#preview_pdf').hide();
+            return;
         }
+
+        // Validasi tipe file
+        if (file.type !== 'application/pdf') {
+            alert("File harus berformat PDF!");
+            this.value = "";
+            $('#preview_pdf').hide();
+            return;
+        }
+
+        // Validasi ukuran file (max 10MB)
+        if (file.size > 10485760) {
+            alert("Ukuran PDF terlalu besar! Maksimal 10MB.");
+            this.value = "";
+            $('#preview_pdf').hide();
+            return;
+        }
+
+        // Tampilkan preview
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            $('#preview_pdf_embed').attr('src', e.target.result);
+            $('#preview_pdf').show();
+        };
+        reader.readAsDataURL(file);
     });
 </script>
 
