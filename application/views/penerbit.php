@@ -9,7 +9,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 <i class="fa fa-bars"></i>
             </button>
             <ul class="navbar-nav ml-auto">
-                <img src="<?php echo base_url('img/kanisius.png'); ?>">
+                <img src="<?= base_url('img/kanisius.png') ?>">
             </ul>
         </nav>
 
@@ -19,7 +19,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
             </div>
             <div class="d-sm-flex align-items-center justify-content-between mb-4">
                 <div class="d-flex align-items-center">
-                    <button type="button" class="btn btn-primary btn-lm mr-3" id="btnTambahPenerbit" onclick="window.location.href='<?php echo base_url('tambah/penerbit'); ?>'">
+                    <button type="button" class="btn btn-primary btn-lm mr-3" id="btnTambahPenerbit" onclick="window.location.href='<?= base_url('tambah/penerbit') ?>'">
                         <i class="fas fa-plus"></i> Tambah Penerbit
                     </button>
                 </div>
@@ -140,22 +140,22 @@ defined('BASEPATH') or exit('No direct script access allowed');
 <!-- JavaScript Libraries -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
-<script src="vendor/jquery/jquery.min.js"></script>
-<script src="vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="vendor/jquery-easing/jquery.easing.min.js"></script>
-<script src="js/sb-admin-2.js"></script>
+<script src="<?= base_url('vendor/jquery/jquery.min.js') ?>"></script>
+<script src="<?= base_url('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
+<script src="<?= base_url('vendor/jquery-easing/jquery.easing.min.js') ?>"></script>
+<script src="<?= base_url('js/sb-admin-2.js') ?>"></script>
 
 <!-- DataTables -->
-<link rel="stylesheet" type="text/css" href="vendor/datatables/jquery.dataTables.min.css">
-<script type="text/javascript" charset="utf8" src="vendor/datatables/jquery.dataTables.min.js"></script>
-<script type="text/javascript" charset="utf8" src="vendor/datatables/dataTables.select.min.js"></script>
+<link rel="stylesheet" type="text/css" href="<?= base_url('vendor/datatables/jquery.dataTables.min.css') ?>">
+<script type="text/javascript" charset="utf8" src="<?= base_url('vendor/datatables/jquery.dataTables.min.js') ?>"></script>
+<script type="text/javascript" charset="utf8" src="<?= base_url('vendor/datatables/dataTables.select.min.js') ?>"></script>
 
 <!-- CKEditor -->
-<script src="vendor/ckeditor/ckeditor.js"></script>
-<script src="vendor/ckeditor/translations/id.js"></script>
+<script src="<?= base_url('vendor/ckeditor/ckeditor.js') ?>"></script>
+<script src="<?= base_url('vendor/ckeditor/translations/id.js') ?>"></script>
 
 <!-- xlsx -->
-<script type="text/javascript" src="vendor/xlsx/xlsx.fix.js"></script>
+<script type="text/javascript" src="<?= base_url('vendor/xlsx/xlsx.fix.js') ?>"></script>
 
 <script>
     $(document).ready(function() {
@@ -168,6 +168,14 @@ defined('BASEPATH') or exit('No direct script access allowed');
         getPenerbit();
     });
 
+    // Function untuk truncate text
+    function truncateText(text, maxLength) {
+        if (!text) return '-';
+        text = String(text);
+        if (text.length <= maxLength) return text;
+        return text.substring(0, maxLength) + '...';
+    }
+
     // Function untuk mengambil data penerbit
     function getPenerbit() {
         var html = '';
@@ -179,7 +187,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
         }
 
         $.ajax({
-            url: "<?php echo base_url('Controller/penerbit'); ?>",
+            url: "<?= base_url('Controller/penerbit') ?>",
             method: "GET",
             dataType: "json",
             timeout: 30000,
@@ -210,10 +218,10 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
                         html += '<tr>';
                         html += '<td>' + (item.pnbID || '-') + '</td>';
-                        html += '<td>' + (item.pnbNama || '-') + '</td>';
-                        html += '<td>' + (item.pnbAlamat || '-') + '</td>';
-                        html += '<td>' + (item.kotaNama || '-') + '</td>';
-                        html += '<td>' + (item.propNama || '-') + '</td>';
+                        html += '<td title="' + (item.pnbNama || '') + '">' + truncateText(item.pnbNama, 30) + '</td>';
+                        html += '<td title="' + (item.pnbAlamat || '') + '">' + truncateText(item.pnbAlamat, 40) + '</td>';
+                        html += '<td title="' + (item.kotaNama || '') + '">' + truncateText(item.kotaNama, 20) + '</td>';
+                        html += '<td title="' + (item.propNama || '') + '">' + truncateText(item.propNama, 20) + '</td>';
 
                         // Detail button
                         html += '<td>';
@@ -336,7 +344,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
         // AJAX call untuk mengambil detail penerbit
         $.ajax({
-            url: "<?php echo base_url('Controller/getDetailPenerbit'); ?>",
+            url: "<?= base_url('Controller/getDetailPenerbit') ?>",
             method: "GET",
             data: {
                 pnbID: pnbID
@@ -416,7 +424,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
         console.log('Edit penerbit ID:', pnbID);
 
         // Redirect ke halaman edit penerbit
-        window.location.href = "<?php echo base_url('Edit/Penerbit/'); ?>" + pnbID;
+        window.location.href = "<?= base_url('edit_penerbit/') ?>" + pnbID;
     }
 
     // Function untuk refresh data
@@ -426,7 +434,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
     // Function untuk add new penerbit
     function addPenerbit() {
-        window.location.href = "<?php echo base_url('Controller/formTambahPenerbit'); ?>";
+        window.location.href = "<?= base_url('tambah_penerbit') ?>";
     }
 
     // Function untuk handle modal close

@@ -41,52 +41,7 @@ class Model extends CI_Model
         }
     }
 
-    public function isISBNDuplicate($isbn)
-    {
-        return $this->db->where('isbn', $isbn)->count_all_results('buku') > 0;
-    }
 
-
-    // Method untuk menambahkan buku baru
-    public function tambahBuku($data)
-    {
-        try {
-            // Validasi data yang diperlukan
-            $required_fields = ['judulBuku', 'pengarang', 'penerbit', 'thnTerbit', 'klasifikasi'];
-            foreach ($required_fields as $field) {
-                if (!isset($data[$field]) || empty($data[$field])) {
-                    log_message('error', "Missing required field: {$field}");
-                    return false;
-                }
-            }
-
-            // Sanitize data
-            $insert_data = array(
-                'judulBuku'  => $this->db->escape_str(trim($data['judulBuku'])),
-                'pengarang'  => $this->db->escape_str(trim($data['pengarang'])),
-                'penerbit'   => $this->db->escape_str(trim($data['penerbit'])),
-                'thnTerbit'  => (int)$data['thnTerbit'],
-                'isbn'       => $this->db->escape_str(trim($data['isbn'])),
-                'klasifikasi' => $this->db->escape_str($data['klasifikasi']),
-                'cover_buku' => isset($data['cover_buku']) ? $data['cover_buku'] : '',
-                'pdf_buku'   => isset($data['pdf_buku']) ? $data['pdf_buku'] : ''
-            );
-
-            // Insert ke database
-            $result = $this->db->insert('buku', $insert_data);
-
-            if ($result) {
-                log_message('info', 'Book successfully added with ID: ' . $this->db->insert_id());
-                return $this->db->insert_id();
-            } else {
-                log_message('error', 'Failed to insert book: ' . $this->db->error()['message']);
-                return false;
-            }
-        } catch (Exception $e) {
-            log_message('error', 'Error in tambahBuku: ' . $e->getMessage());
-            return false;
-        }
-    }
 
     public function updateTopik($topikID, $data)
     {
@@ -113,17 +68,132 @@ class Model extends CI_Model
     }
 
 
-
-    // Method untuk update buku berdasarkan ID
-    public function updateBuku($idBuku, $data)
+    // Method untuk menambahkan buku baru ke ref_buku
+    public function tambahBukuRef($data)
     {
         try {
-            if (empty($idBuku) || !is_numeric($idBuku)) {
+            // Validasi data yang diperlukan
+            $required_fields = ['bkKode', 'bkJudul'];
+            foreach ($required_fields as $field) {
+                if (!isset($data[$field]) || empty($data[$field])) {
+                    log_message('error', "Missing required field: {$field}");
+                    return false;
+                }
+            }
+
+            // Sanitize data
+            $insert_data = array(
+                'bkKode'            => $this->db->escape_str(trim($data['bkKode'])),
+                'bkJenis'           => isset($data['bkJenis']) ? $this->db->escape_str(trim($data['bkJenis'])) : null,
+                'bkJudul'           => $this->db->escape_str(trim($data['bkJudul'])),
+                'bkSubJudul'        => isset($data['bkSubJudul']) ? $this->db->escape_str(trim($data['bkSubJudul'])) : null,
+                'bkBahasa'          => isset($data['bkBahasa']) ? $this->db->escape_str(trim($data['bkBahasa'])) : null,
+                'bkKodeKlasifiasi' => isset($data['bkKodeKlasifiasi']) ? $this->db->escape_str(trim($data['bkKodeKlasifiasi'])) : null,
+                'bkKodePanggil'     => isset($data['bkKodePanggil']) ? $this->db->escape_str(trim($data['bkKodePanggil'])) : null,
+                'bkISBN1'           => isset($data['bkISBN1']) ? $this->db->escape_str(trim($data['bkISBN1'])) : null,
+                'bkISBN2'           => isset($data['bkISBN2']) ? $this->db->escape_str(trim($data['bkISBN2'])) : null,
+                'bkTerbit'          => isset($data['bkTerbit']) ? $this->db->escape_str(trim($data['bkTerbit'])) : null,
+                'bkEdisi'           => isset($data['bkEdisi']) ? $this->db->escape_str(trim($data['bkEdisi'])) : null,
+                'bkHalaman'         => isset($data['bkHalaman']) ? $this->db->escape_str(trim($data['bkHalaman'])) : null,
+                'bkFormat'          => isset($data['bkFormat']) ? $this->db->escape_str(trim($data['bkFormat'])) : null,
+                'bkPenerbit'        => isset($data['bkPenerbit']) && is_numeric($data['bkPenerbit']) ? (int)$data['bkPenerbit'] : null,
+                'bkSinopsis'        => isset($data['bkSinopsis']) ? $this->db->escape_str(trim($data['bkSinopsis'])) : null,
+                'bkTopik'           => isset($data['bkTopik']) && is_numeric($data['bkTopik']) ? (int)$data['bkTopik'] : null
+            );
+
+            // Insert ke database
+            $result = $this->db->insert('ref_buku', $insert_data);
+
+            if ($result) {
+                log_message('info', 'Book successfully added with ID: ' . $this->db->insert_id());
+                return $this->db->insert_id();
+            } else {
+                log_message('error', 'Failed to insert book: ' . $this->db->error()['message']);
+                return false;
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in tambahBukuRef: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Method untuk cek duplikasi kode buku
+    public function cekKodeBukuExist($bkKode)
+    {
+        try {
+            $query = "SELECT COUNT(*) as total FROM ref_buku WHERE bkKode = ?";
+            $result = $this->db->query($query, array($bkKode))->row_array();
+            return $result['total'] > 0;
+        } catch (Exception $e) {
+            log_message('error', 'Error in cekKodeBukuExist: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Method untuk mengambil daftar buku dari ref_buku
+    public function getBukuRef()
+    {
+        try {
+            $query = "SELECT bkID, bkKode, bkJudul, bkISBN1 
+                  FROM ref_buku 
+                  ORDER BY bkID DESC";
+            $result = $this->db->query($query);
+
+            if ($result) {
+                return $result;
+            } else {
+                log_message('error', 'Query failed in getBukuRef(): ' . $this->db->error()['message']);
+                return false;
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in getBukuRef(): ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Method untuk mengambil detail buku dari ref_buku
+    // Method untuk mengambil detail buku dari ref_buku dengan LEFT JOIN (UPDATED)
+    public function getDetailBukuRef($bkID)
+    {
+        try {
+            if (empty($bkID)) {
+                return false;
+            }
+
+            $query = "SELECT 
+                    rb.*,
+                    p.pnbNama,
+                    t.topikNama
+                  FROM ref_buku rb
+                  LEFT JOIN ref_bk_penerbit p ON rb.bkPenerbit = p.pnbID
+                  LEFT JOIN ref_bk_topik t ON rb.bkTopik = t.topikID
+                  WHERE rb.bkID = ?";
+
+            $result = $this->db->query($query, array($bkID));
+
+            if ($result && $result->num_rows() > 0) {
+                return $result->row_array();
+            } else {
+                log_message('debug', 'No book found with ID: ' . $bkID);
+                return false;
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in getDetailBukuRef: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+
+    // Method untuk update buku ref_buku
+    public function updateBukuRef($bkID, $data)
+    {
+        try {
+            if (empty($bkID) || !is_numeric($bkID)) {
                 return false;
             }
 
             // Validasi data yang diperlukan
-            $required_fields = ['judulBuku', 'pengarang', 'penerbit', 'thnTerbit', 'klasifikasi'];
+            $required_fields = ['bkKode', 'bkJudul'];
             foreach ($required_fields as $field) {
                 if (!isset($data[$field]) || empty($data[$field])) {
                     log_message('error', "Missing required field for update: {$field}");
@@ -133,143 +203,57 @@ class Model extends CI_Model
 
             // Sanitize data
             $update_data = array(
-                'judulBuku'  => $this->db->escape_str(trim($data['judulBuku'])),
-                'pengarang'  => $this->db->escape_str(trim($data['pengarang'])),
-                'penerbit'   => $this->db->escape_str(trim($data['penerbit'])),
-                'thnTerbit'  => (int)$data['thnTerbit'],
-                'isbn'       => $this->db->escape_str(trim($data['isbn'])),
-                'klasifikasi' => $this->db->escape_str($data['klasifikasi'])
+                'bkKode'            => $this->db->escape_str(trim($data['bkKode'])),
+                'bkJenis'           => isset($data['bkJenis']) ? $this->db->escape_str(trim($data['bkJenis'])) : null,
+                'bkJudul'           => $this->db->escape_str(trim($data['bkJudul'])),
+                'bkSubJudul'        => isset($data['bkSubJudul']) ? $this->db->escape_str(trim($data['bkSubJudul'])) : null,
+                'bkBahasa'          => isset($data['bkBahasa']) ? $this->db->escape_str(trim($data['bkBahasa'])) : null,
+                'bkKodeKlasifiasi' => isset($data['bkKodeKlasifiasi']) ? $this->db->escape_str(trim($data['bkKodeKlasifiasi'])) : null,
+                'bkKodePanggil'     => isset($data['bkKodePanggil']) ? $this->db->escape_str(trim($data['bkKodePanggil'])) : null,
+                'bkISBN1'           => isset($data['bkISBN1']) ? $this->db->escape_str(trim($data['bkISBN1'])) : null,
+                'bkISBN2'           => isset($data['bkISBN2']) ? $this->db->escape_str(trim($data['bkISBN2'])) : null,
+                'bkTerbit'          => isset($data['bkTerbit']) ? $this->db->escape_str(trim($data['bkTerbit'])) : null,
+                'bkEdisi'           => isset($data['bkEdisi']) ? $this->db->escape_str(trim($data['bkEdisi'])) : null,
+                'bkHalaman'         => isset($data['bkHalaman']) ? $this->db->escape_str(trim($data['bkHalaman'])) : null,
+                'bkFormat'          => isset($data['bkFormat']) ? $this->db->escape_str(trim($data['bkFormat'])) : null,
+                'bkPenerbit'        => isset($data['bkPenerbit']) && is_numeric($data['bkPenerbit']) ? (int)$data['bkPenerbit'] : null,
+                'bkSinopsis'        => isset($data['bkSinopsis']) ? $this->db->escape_str(trim($data['bkSinopsis'])) : null,
+                'bkTopik'           => isset($data['bkTopik']) && is_numeric($data['bkTopik']) ? (int)$data['bkTopik'] : null
             );
 
-            // Add cover_buku dan pdf_buku jika ada
-            if (isset($data['cover_buku']) && !empty($data['cover_buku'])) {
-                $update_data['cover_buku'] = $data['cover_buku'];
-            }
-
-            if (isset($data['pdf_buku']) && !empty($data['pdf_buku'])) {
-                $update_data['pdf_buku'] = $data['pdf_buku'];
-            }
-
             // Update database
-            $this->db->where('idBuku', (int)$idBuku);
-            $result = $this->db->update('buku', $update_data);
+            $this->db->where('bkID', (int)$bkID);
+            $result = $this->db->update('ref_buku', $update_data);
 
             if ($result) {
-                log_message('info', 'Book successfully updated with ID: ' . $idBuku);
+                log_message('info', 'Book successfully updated with ID: ' . $bkID);
                 return true;
             } else {
                 log_message('error', 'Failed to update book: ' . $this->db->error()['message']);
                 return false;
             }
         } catch (Exception $e) {
-            log_message('error', 'Error in updateBuku: ' . $e->getMessage());
+            log_message('error', 'Error in updateBukuRef: ' . $e->getMessage());
             return false;
         }
     }
 
-
-    // Cek duplikat judul+pengarang kecuali record yang sedang diedit
-    public function cekBukuDuplikatKecuali($judulBuku, $pengarang, $idExclude)
+    // Method untuk cek duplikasi kode buku kecuali ID tertentu
+    public function cekKodeBukuExistKecuali($bkKode, $bkID)
     {
         try {
-            $sql = "SELECT COUNT(*) AS total 
-                FROM buku 
-                WHERE judulBuku = ? AND pengarang = ? AND idBuku <> ?";
-            $row = $this->db->query($sql, array($judulBuku, $pengarang, (int)$idExclude))->row_array();
-            return !empty($row) && ((int)$row['total'] > 0);
-        } catch (Exception $e) {
-            log_message('error', 'Error in cekBukuDuplikatKecuali: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-
-
-    // Method untuk menghapus buku berdasarkan ID
-    public function hapusBuku($idBuku)
-    {
-        try {
-            // Log untuk audit trail
-            $bukuData = $this->getBukuById($idBuku);
-            if ($bukuData) {
-                log_message('info', 'Attempting to delete book: ' . $bukuData['judulBuku'] . ' (ID: ' . $idBuku . ')');
-            }
-
-            $query = "DELETE FROM buku WHERE idBuku = ?";
-            $result = $this->db->query($query, array($idBuku));
-
-            if ($result && $this->db->affected_rows() > 0) {
-                log_message('info', 'Book successfully deleted with ID: ' . $idBuku);
-                return true;
-            } else {
-                log_message('error', 'Failed to delete book with ID: ' . $idBuku);
-                return false;
-            }
-        } catch (Exception $e) {
-            log_message('error', 'Error in hapusBuku: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    // Method untuk mengambil data buku berdasarkan ID (untuk validasi sebelum hapus)
-    public function getBukuById($idBuku)
-    {
-        try {
-            $query = "SELECT * FROM buku WHERE idBuku = ?";
-            return $this->db->query($query, array($idBuku))->row_array();
-        } catch (Exception $e) {
-            log_message('error', 'Error in getBukuById: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    // Method untuk mengecek apakah buku sudah ada berdasarkan judul dan pengarang
-    public function cekBukuExist($judulBuku, $pengarang)
-    {
-        try {
-            $query = "SELECT COUNT(*) as total FROM buku WHERE judulBuku = ? AND pengarang = ?";
-            $result = $this->db->query($query, array($judulBuku, $pengarang))->row_array();
-            return $result['total'] > 0;
-        } catch (Exception $e) {
-            log_message('error', 'Error in cekBukuExist: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    public function getStatistikKlasifikasi()
-    {
-        try {
-            $this->db->select('k.kode, k.deskripsi, COUNT(b.idBuku) as jumlah_buku');
-            $this->db->from('klasifikasi_ddc k');
-            $this->db->join('buku b', 'k.kode = b.klasifikasi', 'left');
-            $this->db->group_by('k.kode, k.deskripsi');
-            $this->db->order_by('k.kode', 'ASC');
-
+            $this->db->select('bkID');
+            $this->db->from('ref_buku');
+            $this->db->where('bkKode', $bkKode);
+            $this->db->where('bkID !=', $bkID);
             $query = $this->db->get();
-
-            if ($query && $query->num_rows() > 0) {
-                return $query->result_array();
-            }
-
-            return array();
+            return $query->num_rows() > 0;
         } catch (Exception $e) {
-            log_message('error', 'Error in getStatistikKlasifikasi: ' . $e->getMessage());
-            return array();
-        }
-    }
-
-    // contoh query biasa - DIPERBAIKI
-    public function contoh1()
-    {
-        try {
-            // Pastikan tabel 'buku' ada dan memiliki kolom idBuku
-            $query = "SELECT idBuku, judulBuku, pengarang, penerbit, thnTerbit FROM buku ORDER BY idBuku DESC";
-            return $this->db->query($query);
-        } catch (Exception $e) {
-            log_message('error', 'Error in contoh1: ' . $e->getMessage());
+            log_message('error', 'Error in cekKodeBukuExistKecuali: ' . $e->getMessage());
             return false;
         }
     }
+
 
 
 
@@ -291,14 +275,59 @@ class Model extends CI_Model
         }
     }
 
-    // Method untuk mengambil detail buku berdasarkan ID
-    public function getDetailBuku($idBuku)
+    // Method untuk mengambil list penerbit untuk dropdown
+    public function getPenerbitList()
     {
         try {
-            $query = "SELECT * FROM buku WHERE idBuku = ?";
-            return $this->db->query($query, array($idBuku))->row_array();
+            $query = "SELECT pnbID, pnbNama FROM ref_bk_penerbit ORDER BY pnbNama ASC";
+            $result = $this->db->query($query);
+
+            if ($result && $result->num_rows() > 0) {
+                return $result->result_array();
+            }
+
+            return array();
         } catch (Exception $e) {
-            log_message('error', 'Error in getDetailBuku: ' . $e->getMessage());
+            log_message('error', 'Error in getPenerbitList: ' . $e->getMessage());
+            return array();
+        }
+    }
+
+    // Method untuk mengambil list topik untuk dropdown
+    public function getTopikList()
+    {
+        try {
+            $query = "SELECT topikID, topikNama FROM ref_bk_topik ORDER BY topikNama ASC";
+            $result = $this->db->query($query);
+
+            if ($result && $result->num_rows() > 0) {
+                return $result->result_array();
+            }
+
+            return array();
+        } catch (Exception $e) {
+            log_message('error', 'Error in getTopikList: ' . $e->getMessage());
+            return array();
+        }
+    }
+
+    // Method untuk menambahkan topik baru
+    public function tambahTopik($data)
+    {
+        try {
+            // Insert ke database
+            $result = $this->db->insert('ref_bk_topik', $data);
+
+            if ($result) {
+                $insert_id = $this->db->insert_id();
+                log_message('info', 'Topik successfully added with ID: ' . $insert_id);
+                return $insert_id;
+            } else {
+                log_message('error', 'Failed to insert topik: ' . $this->db->error()['message']);
+                return false;
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in tambahTopik: ' . $e->getMessage());
             return false;
         }
     }
@@ -321,27 +350,6 @@ class Model extends CI_Model
             }
         } catch (Exception $e) {
             log_message('error', 'Error in getDetailTopik: ' . $e->getMessage());
-            return false;
-        }
-    }
-
-    // Method untuk menambahkan topik baru
-    public function tambahTopik($data)
-    {
-        try {
-            // Insert ke database
-            $result = $this->db->insert('ref_bk_topik', $data);
-
-            if ($result) {
-                $insert_id = $this->db->insert_id();
-                log_message('info', 'Topik successfully added with ID: ' . $insert_id);
-                return $insert_id;
-            } else {
-                log_message('error', 'Failed to insert topik: ' . $this->db->error()['message']);
-                return false;
-            }
-        } catch (Exception $e) {
-            log_message('error', 'Error in tambahTopik: ' . $e->getMessage());
             return false;
         }
     }
@@ -606,7 +614,9 @@ class Model extends CI_Model
             "penerbit"  => $buku['penerbit'],
             "tahun"     => $buku['thnTerbit'],
             "isbn"      => $buku['isbn'],
-            "klasifikasi" => $buku['klasifikasi']
+            "klasifikasi" => $buku['
+            
+            ']
         ], JSON_UNESCAPED_UNICODE);
 
         // Generate QR (pakai library CI3 ciqrcode)

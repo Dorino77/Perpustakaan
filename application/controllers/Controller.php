@@ -63,28 +63,6 @@ class Controller extends CI_Controller
     }
 
 
-    public function formTambahBuku()
-    {
-        // Load data klasifikasi DDC untuk dropdown
-        $data['klasifikasi_list'] = $this->getKlasifikasiDDC();
-        $this->load->view('header');
-        $this->load->view('tambah_buku', $data);
-    }
-
-    public function formUbahBuku()
-    {
-        // Load data klasifikasi DDC untuk dropdown
-        $data['klasifikasi_list'] = $this->getKlasifikasiDDC();
-        $this->load->view('header');
-        $this->load->view('ubah_buku', $data);
-    }
-
-    // Method untuk menampilkan halaman hapus buku
-    public function formHapusBuku()
-    {
-        $this->load->view('header');
-        $this->load->view('hapus_buku');
-    }
 
     public function formCetakLabel()
     {
@@ -369,315 +347,248 @@ class Controller extends CI_Controller
         }
     }
 
+    // Method untuk menampilkan form tambah buku ref_buku
+    public function formTambahBukuRef()
+    {
+        $data['penerbit_list'] = $this->Model->getPenerbitList();
+        $data['topik_list'] = $this->Model->getTopikList();
 
-    // Method untuk menambahkan buku baru (UPDATED - Added ISBN validation)
-    public function tambahBuku()
+        $this->load->view('header');
+        $this->load->view('tambah_buku', $data);
+    }
+
+    // Method untuk menambahkan buku ke ref_buku
+    public function tambahBukuRef()
     {
         try {
             // Cek session login
-            if (!isset($_SESSION["id_perpus"])) {
-                $this->session->set_flashdata('type', 'alert-danger');
-                $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
-                redirect();
-                return;
-            }
+            // if (!isset($_SESSION["id_perpus"])) {
+            //     $this->session->set_flashdata('type', 'alert-danger');
+            //     $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
+            //     redirect();
+            //     return;
+            // }
 
-            // Validasi input dasar (termasuk ISBN yang harus tepat 13 digit)
-            $this->form_validation->set_rules('judulBuku', 'Judul Buku', 'required|trim|max_length[255]');
-            $this->form_validation->set_rules('pengarang', 'Pengarang', 'required|trim|max_length[255]');
-            $this->form_validation->set_rules('penerbit', 'Penerbit', 'required|trim|max_length[255]');
-            $this->form_validation->set_rules('thnTerbit', 'Tahun Terbit', 'required|numeric|greater_than_equal_to[1900]|less_than_equal_to[' . date('Y') . ']');
-            $this->form_validation->set_rules('klasifikasi', 'Klasifikasi', 'required');
-            $this->form_validation->set_rules('isbn', 'ISBN', 'required|trim|exact_length[13]|numeric');
+            // Validasi input
+            $this->form_validation->set_rules('bkKode', 'Kode Buku', 'required|trim|max_length[15]');
+            $this->form_validation->set_rules('bkJudul', 'Judul Buku', 'required|trim|max_length[250]');
 
             if ($this->form_validation->run() == FALSE) {
-                // Jika validasi gagal, tampilkan pesan error
                 $this->session->set_flashdata('type', 'alert-danger');
                 $this->session->set_flashdata('pesan', '<strong>Error!</strong> ' . validation_errors());
-                redirect('Controller/formTambahBuku');
+                redirect('Controller/formTambahBukuRef');
                 return;
             }
 
-            // Ambil nilai ISBN dari input
-            $isbn = $this->input->post('isbn', TRUE);
-
-            // Cek apakah ISBN sudah ada di database (duplikasi ISBN)
-            if ($this->Model->isISBNDuplicate($isbn)) {
+            // Cek duplikasi kode buku
+            $bkKode = $this->input->post('bkKode', TRUE);
+            if ($this->Model->cekKodeBukuExist($bkKode)) {
                 $this->session->set_flashdata('type', 'alert-danger');
-                $this->session->set_flashdata('pesan', '<strong>Error!</strong> ISBN sudah digunakan oleh buku lain.');
-                redirect('Controller/formTambahBuku');
+                $this->session->set_flashdata('pesan', '<strong>Error!</strong> Kode buku sudah ada. Gunakan kode yang berbeda.');
+                redirect('Controller/formTambahBukuRef');
                 return;
-            }
-
-            // Validasi apakah klasifikasi yang dipilih ada di database
-            $klasifikasi_code = $this->input->post('klasifikasi', TRUE);
-            $klasifikasi_exists = $this->db->get_where('klasifikasi_ddc', ['kode' => $klasifikasi_code])->row();
-
-            if (!$klasifikasi_exists) {
-                $this->session->set_flashdata('type', 'alert-danger');
-                $this->session->set_flashdata('pesan', '<strong>Error!</strong> Klasifikasi yang dipilih tidak valid.');
-                redirect('Controller/formTambahBuku');
-                return;
-            }
-
-            // Proses Cover Buku (validasi dan encode ke base64)
-            $coverBase64 = '';
-            if (!empty($_FILES['cover_buku']['name'])) {
-                if ($_FILES['cover_buku']['error'] === UPLOAD_ERR_OK) {
-                    if ($_FILES['cover_buku']['size'] <= 5 * 1024 * 1024) {
-                        $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-                        $fileType = $_FILES['cover_buku']['type'];
-                        $fileExt = strtolower(pathinfo($_FILES['cover_buku']['name'], PATHINFO_EXTENSION));
-
-                        if (in_array($fileType, $allowedTypes) && in_array($fileExt, ['jpg', 'jpeg', 'png', 'gif'])) {
-                            $coverFile = file_get_contents($_FILES['cover_buku']['tmp_name']);
-                            if ($coverFile !== false) {
-                                $coverBase64 = base64_encode($coverFile);
-                            }
-                        } else {
-                            $this->session->set_flashdata('type', 'alert-danger');
-                            $this->session->set_flashdata('pesan', '<strong>Error!</strong> Cover harus berformat JPEG, PNG, atau GIF.');
-                            redirect('Controller/formTambahBuku');
-                            return;
-                        }
-                    } else {
-                        $this->session->set_flashdata('type', 'alert-danger');
-                        $this->session->set_flashdata('pesan', '<strong>Error!</strong> Ukuran cover maksimal 5MB.');
-                        redirect('Controller/formTambahBuku');
-                        return;
-                    }
-                } else {
-                    $this->session->set_flashdata('type', 'alert-danger');
-                    $this->session->set_flashdata('pesan', '<strong>Error!</strong> Gagal upload cover buku.');
-                    redirect('Controller/formTambahBuku');
-                    return;
-                }
-            }
-
-            // Proses PDF Buku (validasi dan encode ke base64)
-            $pdfBase64 = '';
-            if (!empty($_FILES['pdf_buku']['name'])) {
-                if ($_FILES['pdf_buku']['error'] === UPLOAD_ERR_OK) {
-                    if ($_FILES['pdf_buku']['size'] <= 10 * 1024 * 1024) {
-                        $fileType = $_FILES['pdf_buku']['type'];
-                        $fileExt = strtolower(pathinfo($_FILES['pdf_buku']['name'], PATHINFO_EXTENSION));
-
-                        if ($fileType === 'application/pdf' && $fileExt === 'pdf') {
-                            $pdfFile = file_get_contents($_FILES['pdf_buku']['tmp_name']);
-                            if ($pdfFile !== false) {
-                                $pdfBase64 = base64_encode($pdfFile);
-                            }
-                        } else {
-                            $this->session->set_flashdata('type', 'alert-danger');
-                            $this->session->set_flashdata('pesan', '<strong>Error!</strong> File harus berformat PDF.');
-                            redirect('Controller/formTambahBuku');
-                            return;
-                        }
-                    } else {
-                        $this->session->set_flashdata('type', 'alert-danger');
-                        $this->session->set_flashdata('pesan', '<strong>Error!</strong> Ukuran PDF maksimal 10MB.');
-                        redirect('Controller/formTambahBuku');
-                        return;
-                    }
-                } else {
-                    $this->session->set_flashdata('type', 'alert-danger');
-                    $this->session->set_flashdata('pesan', '<strong>Error!</strong> Gagal upload file PDF.');
-                    redirect('Controller/formTambahBuku');
-                    return;
-                }
             }
 
             // Persiapkan data untuk disimpan
             $data = array(
-                'judulBuku'  => $this->input->post('judulBuku', TRUE),
-                'pengarang'  => $this->input->post('pengarang', TRUE),
-                'penerbit'   => $this->input->post('penerbit', TRUE),
-                'thnTerbit'  => $this->input->post('thnTerbit', TRUE),
-                'isbn'       => $isbn,
-                'klasifikasi' => $klasifikasi_code,
-                'cover_buku' => $coverBase64,
-                'pdf_buku'   => $pdfBase64
+                'bkKode'            => $this->input->post('bkKode', TRUE),
+                'bkJenis'           => $this->input->post('bkJenis', TRUE),
+                'bkJudul'           => $this->input->post('bkJudul', TRUE),
+                'bkSubJudul'        => $this->input->post('bkSubJudul', TRUE),
+                'bkBahasa'          => $this->input->post('bkBahasa', TRUE),
+                'bkKodeKlasifiasi' => $this->input->post('bkKodeKlasifiasi', TRUE),
+                'bkKodePanggil'     => $this->input->post('bkKodePanggil', TRUE),
+                'bkISBN1'           => $this->input->post('bkISBN1', TRUE),
+                'bkISBN2'           => $this->input->post('bkISBN2', TRUE),
+                'bkTerbit'          => $this->input->post('bkTerbit', TRUE),
+                'bkEdisi'           => $this->input->post('bkEdisi', TRUE),
+                'bkHalaman'         => $this->input->post('bkHalaman', TRUE),
+                'bkFormat'          => $this->input->post('bkFormat', TRUE),
+                'bkPenerbit'        => $this->input->post('bkPenerbit', TRUE),
+                'bkSinopsis'        => $this->input->post('bkSinopsis', TRUE),
+                'bkTopik'           => $this->input->post('bkTopik', TRUE)
             );
 
             // Simpan ke database
-            $result = $this->Model->tambahBuku($data);
+            $result = $this->Model->tambahBukuRef($data);
 
             if ($result) {
                 $this->session->set_flashdata('type', 'alert-success');
                 $this->session->set_flashdata('pesan', '<strong>Sukses!</strong> Data buku berhasil ditambahkan.');
-                redirect('menu');
+                redirect('buku');
             } else {
                 $this->session->set_flashdata('type', 'alert-danger');
                 $this->session->set_flashdata('pesan', '<strong>Gagal!</strong> Data buku gagal ditambahkan ke database.');
-                redirect('Controller/formTambahBuku');
+                redirect('Controller/formTambahBukuRef');
             }
         } catch (Exception $e) {
-            log_message('error', 'Error in tambahBuku: ' . $e->getMessage());
+            log_message('error', 'Error in tambahBukuRef: ' . $e->getMessage());
             $this->session->set_flashdata('type', 'alert-danger');
             $this->session->set_flashdata('pesan', '<strong>Error!</strong> Terjadi kesalahan sistem: ' . $e->getMessage());
-            redirect('Controller/formTambahBuku');
+            redirect('Controller/formTambahBukuRef');
+        }
+    }
+
+    // Method untuk mengambil data buku ref_buku via AJAX
+    public function bukuRef()
+    {
+        try {
+            header('Content-Type: application/json');
+
+            $result = $this->Model->getBukuRef();
+
+            if ($result && $result->num_rows() > 0) {
+                $data = array();
+                foreach ($result->result() as $row) {
+                    $data[] = array(
+                        'bkID'     => $row->bkID,
+                        'bkKode'   => $row->bkKode,
+                        'bkJudul'  => $row->bkJudul,
+                        'bkISBN1'  => $row->bkISBN1 ?? '-'
+                    );
+                }
+
+                echo json_encode($data, JSON_UNESCAPED_UNICODE);
+            } else {
+                echo json_encode([]);
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error mengambil buku ref: ' . $e->getMessage());
+            echo json_encode([]);
+        }
+    }
+
+    // Method untuk mengambil detail buku ref_buku via AJAX
+    public function getDetailBukuRef()
+    {
+        try {
+            header('Content-Type: application/json');
+
+            $bkID = $this->input->get('bkID', TRUE);
+
+            if (empty($bkID)) {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Buku ID tidak ditemukan'
+                ]);
+                return;
+            }
+
+            $detail = $this->Model->getDetailBukuRef($bkID);
+
+            if ($detail) {
+                echo json_encode([
+                    'status' => 'success',
+                    'data' => $detail
+                ], JSON_UNESCAPED_UNICODE);
+            } else {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Data buku tidak ditemukan'
+                ]);
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in getDetailBukuRef: ' . $e->getMessage());
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ]);
         }
     }
 
 
-    // Proses update buku (UPDATED - Added ISBN validation)
-    public function updateBuku()
+    // Method untuk proses update buku ref_buku
+    public function updateBukuRef()
     {
         try {
-            // Cek session login
-            if (!isset($_SESSION["id_perpus"])) {
-                $this->session->set_flashdata('type', 'alert-danger');
-                $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
-                redirect();
-                return;
-            }
+            // if (!isset($_SESSION["id_perpus"])) {
+            //     $this->session->set_flashdata('type', 'alert-danger');
+            //     $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
+            //     redirect();
+            //     return;
+            // }
 
-            $idBuku = $this->input->post('idBuku', TRUE);
+            $bkID = $this->input->post('bkID', TRUE);
 
-            // Validasi input dasar (UPDATED - Added ISBN)
-            $this->form_validation->set_rules('idBuku', 'ID Buku', 'required|integer');
-            $this->form_validation->set_rules('judulBuku', 'Judul Buku', 'required|trim|max_length[255]');
-            $this->form_validation->set_rules('pengarang', 'Pengarang', 'required|trim|max_length[255]');
-            $this->form_validation->set_rules('penerbit', 'Penerbit', 'required|trim|max_length[255]');
-            $this->form_validation->set_rules('thnTerbit', 'Tahun Terbit', 'required|numeric|greater_than_equal_to[1900]|less_than_equal_to[' . date('Y') . ']');
-            $this->form_validation->set_rules('klasifikasi', 'Klasifikasi', 'required');
-            $this->form_validation->set_rules('isbn', 'ISBN', 'required|trim');
+            // Validasi input
+            $this->form_validation->set_rules('bkID', 'ID Buku', 'required|integer');
+            $this->form_validation->set_rules('bkKode', 'Kode Buku', 'required|trim|max_length[15]');
+            $this->form_validation->set_rules('bkJudul', 'Judul Buku', 'required|trim|max_length[250]');
 
             if ($this->form_validation->run() == FALSE) {
                 $this->session->set_flashdata('type', 'alert-danger');
                 $this->session->set_flashdata('pesan', '<strong>Error!</strong> ' . validation_errors());
-                redirect('Controller/formEditBuku/' . $idBuku);
+                redirect('edit/buku/' . $bkID);
                 return;
             }
 
             // Cek apakah buku dengan ID tersebut ada
-            $existingBook = $this->Model->getBukuById($idBuku);
+            $existingBook = $this->Model->getDetailBukuRef($bkID);
             if (!$existingBook) {
                 $this->session->set_flashdata('type', 'alert-danger');
                 $this->session->set_flashdata('pesan', '<strong>Error!</strong> Data buku tidak ditemukan');
-                redirect('menu');
+                redirect('buku');
                 return;
             }
 
-            // Cek duplikasi ISBN
-            if ($this->isISBNDuplicate($isbn)) {
+            // Cek duplikasi kode buku (kecuali buku yang sedang diedit)
+            $bkKode = $this->input->post('bkKode', TRUE);
+            if ($this->Model->cekKodeBukuExistKecuali($bkKode, $bkID)) {
                 $this->session->set_flashdata('type', 'alert-danger');
-                $this->session->set_flashdata('pesan', '<strong>Error!</strong> ISBN sudah digunakan oleh buku lain.');
-                redirect('Controller/formTambahBuku');
+                $this->session->set_flashdata('pesan', '<strong>Error!</strong> Kode buku sudah digunakan oleh buku lain.');
+                redirect('edit/buku/' . $bkID);
                 return;
             }
 
-            // Validasi apakah klasifikasi yang dipilih ada di database
-            $klasifikasi_code = $this->input->post('klasifikasi', TRUE);
-            $klasifikasi_exists = $this->db->get_where('klasifikasi_ddc', ['kode' => $klasifikasi_code])->row();
-
-            if (!$klasifikasi_exists) {
-                $this->session->set_flashdata('type', 'alert-danger');
-                $this->session->set_flashdata('pesan', '<strong>Error!</strong> Klasifikasi yang dipilih tidak valid.');
-                redirect('Controller/formEditBuku/' . $idBuku);
-                return;
-            }
-
-            // Persiapkan data dasar untuk update (UPDATED - Added ISBN)
+            // Persiapkan data untuk update
             $data = array(
-                'judulBuku' => $this->input->post('judulBuku', TRUE),
-                'pengarang' => $this->input->post('pengarang', TRUE),
-                'penerbit'  => $this->input->post('penerbit', TRUE),
-                'thnTerbit' => $this->input->post('thnTerbit', TRUE),
-                'isbn'      => $isbn,
-                'klasifikasi' => $klasifikasi_code
+                'bkKode'            => $this->input->post('bkKode', TRUE),
+                'bkJenis'           => $this->input->post('bkJenis', TRUE),
+                'bkJudul'           => $this->input->post('bkJudul', TRUE),
+                'bkSubJudul'        => $this->input->post('bkSubJudul', TRUE),
+                'bkBahasa'          => $this->input->post('bkBahasa', TRUE),
+                'bkKodeKlasifiasi' => $this->input->post('bkKodeKlasifiasi', TRUE),
+                'bkKodePanggil'     => $this->input->post('bkKodePanggil', TRUE),
+                'bkISBN1'           => $this->input->post('bkISBN1', TRUE),
+                'bkISBN2'           => $this->input->post('bkISBN2', TRUE),
+                'bkTerbit'          => $this->input->post('bkTerbit', TRUE),
+                'bkEdisi'           => $this->input->post('bkEdisi', TRUE),
+                'bkHalaman'         => $this->input->post('bkHalaman', TRUE),
+                'bkFormat'          => $this->input->post('bkFormat', TRUE),
+                'bkPenerbit'        => $this->input->post('bkPenerbit', TRUE),
+                'bkSinopsis'        => $this->input->post('bkSinopsis', TRUE),
+                'bkTopik'           => $this->input->post('bkTopik', TRUE)
             );
 
-            // Proses Cover Buku (jika ada file baru) - existing code remains the same
-            if (!empty($_FILES['cover_buku']['name'])) {
-                // Validasi file cover
-                if ($_FILES['cover_buku']['error'] === UPLOAD_ERR_OK) {
-                    // Validasi ukuran (max 5MB)
-                    if ($_FILES['cover_buku']['size'] <= 5 * 1024 * 1024) {
-                        // Validasi tipe file
-                        $allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
-                        $fileType = $_FILES['cover_buku']['type'];
-                        $fileExt = strtolower(pathinfo($_FILES['cover_buku']['name'], PATHINFO_EXTENSION));
-
-                        if (in_array($fileType, $allowedTypes) && in_array($fileExt, ['jpg', 'jpeg', 'png', 'gif'])) {
-                            $coverFile = file_get_contents($_FILES['cover_buku']['tmp_name']);
-                            if ($coverFile !== false) {
-                                $data['cover_buku'] = base64_encode($coverFile);
-                            }
-                        } else {
-                            $this->session->set_flashdata('type', 'alert-danger');
-                            $this->session->set_flashdata('pesan', '<strong>Error!</strong> Cover harus berformat JPEG, PNG, atau GIF.');
-                            redirect('Controller/formEditBuku/' . $idBuku);
-                            return;
-                        }
-                    } else {
-                        $this->session->set_flashdata('type', 'alert-danger');
-                        $this->session->set_flashdata('pesan', '<strong>Error!</strong> Ukuran cover maksimal 5MB.');
-                        redirect('Controller/formEditBuku/' . $idBuku);
-                        return;
-                    }
-                } else {
-                    $this->session->set_flashdata('type', 'alert-danger');
-                    $this->session->set_flashdata('pesan', '<strong>Error!</strong> Gagal upload cover buku.');
-                    redirect('Controller/formEditBuku/' . $idBuku);
-                    return;
-                }
-            }
-
-            // Proses PDF Buku (jika ada file baru) - existing code remains the same
-            if (!empty($_FILES['pdf_buku']['name'])) {
-                // Validasi file PDF
-                if ($_FILES['pdf_buku']['error'] === UPLOAD_ERR_OK) {
-                    // Validasi ukuran (max 10MB)
-                    if ($_FILES['pdf_buku']['size'] <= 10 * 1024 * 1024) {
-                        // Validasi tipe file
-                        $fileType = $_FILES['pdf_buku']['type'];
-                        $fileExt = strtolower(pathinfo($_FILES['pdf_buku']['name'], PATHINFO_EXTENSION));
-
-                        if ($fileType === 'application/pdf' && $fileExt === 'pdf') {
-                            $pdfFile = file_get_contents($_FILES['pdf_buku']['tmp_name']);
-                            if ($pdfFile !== false) {
-                                $data['pdf_buku'] = base64_encode($pdfFile);
-                            }
-                        } else {
-                            $this->session->set_flashdata('type', 'alert-danger');
-                            $this->session->set_flashdata('pesan', '<strong>Error!</strong> File harus berformat PDF.');
-                            redirect('Controller/formEditBuku/' . $idBuku);
-                            return;
-                        }
-                    } else {
-                        $this->session->set_flashdata('type', 'alert-danger');
-                        $this->session->set_flashdata('pesan', '<strong>Error!</strong> Ukuran PDF maksimal 10MB.');
-                        redirect('Controller/formEditBuku/' . $idBuku);
-                        return;
-                    }
-                } else {
-                    $this->session->set_flashdata('type', 'alert-danger');
-                    $this->session->set_flashdata('pesan', '<strong>Error!</strong> Gagal upload file PDF.');
-                    redirect('Controller/formEditBuku/' . $idBuku);
-                    return;
-                }
-            }
-
             // Update data ke database
-            $result = $this->Model->updateBuku($idBuku, $data);
+            $result = $this->Model->updateBukuRef($bkID, $data);
 
             if ($result) {
                 $this->session->set_flashdata('type', 'alert-success');
                 $this->session->set_flashdata('pesan', '<strong>Sukses!</strong> Data buku berhasil diperbarui.');
-                redirect('menu');
+                redirect('buku');
             } else {
                 $this->session->set_flashdata('type', 'alert-danger');
                 $this->session->set_flashdata('pesan', '<strong>Gagal!</strong> Data buku gagal diperbarui.');
-                redirect('Controller/formEditBuku/' . $idBuku);
+                redirect('edit/buku/' . $bkID);
             }
         } catch (Exception $e) {
-            log_message('error', 'Error in updateBuku: ' . $e->getMessage());
+            log_message('error', 'Error in updateBukuRef: ' . $e->getMessage());
             $this->session->set_flashdata('type', 'alert-danger');
             $this->session->set_flashdata('pesan', '<strong>Error!</strong> Terjadi kesalahan sistem: ' . $e->getMessage());
-            redirect('Controller/formEditBuku/' . $idBuku);
+            redirect('edit/buku/' . $bkID);
         }
     }
+
+    // Method untuk membuat halaman utama buku (formBuku)
+    public function formBuku()
+    {
+        $this->load->view('header');
+        $this->load->view('buku');
+    }
+
+
+
 
 
     // Method untuk menampilkan form edit topik
@@ -956,35 +867,38 @@ class Controller extends CI_Controller
     }
 
     // Tampilkan form edit buku (UPDATED)
-    public function formEditBuku($idBuku = null)
+    public function formEditBukuRef($bkID = null)
     {
-        // Cek session login
-        if (!isset($_SESSION["id_perpus"])) {
+        // if (!isset($_SESSION["id_perpus"])) {
+        //     $this->session->set_flashdata('type', 'alert-danger');
+        //     $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
+        //     redirect();
+        //     return;
+        // }
+
+        if (!$bkID || !is_numeric($bkID)) {
             $this->session->set_flashdata('type', 'alert-danger');
-            $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
-            redirect();
+            $this->session->set_flashdata('pesan', '<strong>Error!</strong> ID Buku tidak valid');
+            redirect('buku');
             return;
         }
 
-        if (!$idBuku || !is_numeric($idBuku)) {
-            $this->session->set_flashdata('type', 'alert-danger');
-            $this->session->set_flashdata('pesan', 'ID Buku tidak valid');
-            redirect('menu');
-            return;
-        }
-
-        $buku = $this->Model->getDetailBuku((int)$idBuku);
+        // Ambil data buku berdasarkan ID
+        $buku = $this->Model->getDetailBukuRef((int)$bkID);
         if (!$buku) {
             $this->session->set_flashdata('type', 'alert-danger');
-            $this->session->set_flashdata('pesan', 'Data buku tidak ditemukan');
-            redirect('menu');
+            $this->session->set_flashdata('pesan', '<strong>Error!</strong> Data buku tidak ditemukan');
+            redirect('buku');
             return;
         }
 
         $data['buku'] = $buku;
-        $data['klasifikasi_list'] = $this->getKlasifikasiDDC(); // Load klasifikasi list
 
-        // Tambahkan header sebelum edit_buku
+        // Load data untuk dropdown
+        $data['penerbit_list'] = $this->Model->getPenerbitList();
+        $data['topik_list'] = $this->Model->getTopikList();
+
+        // Load view
         $this->load->view('header');
         $this->load->view('edit_buku', $data);
     }
@@ -1073,64 +987,6 @@ class Controller extends CI_Controller
         }
     }
 
-    // Method untuk menghapus buku via AJAX
-    public function hapusBuku()
-    {
-        try {
-            // Cek session login
-            if (!isset($_SESSION["id_perpus"])) {
-                header('Content-Type: application/json');
-                echo json_encode(array(
-                    'status' => 'error',
-                    'message' => 'Anda harus login terlebih dahulu'
-                ));
-                return;
-            }
-
-            $idBuku = $this->input->post('idBuku', TRUE);
-
-            if ($idBuku && is_numeric($idBuku)) {
-                // Cek apakah buku ada sebelum dihapus
-                $bukuExist = $this->Model->getBukuById($idBuku);
-
-                if ($bukuExist) {
-                    $result = $this->Model->hapusBuku($idBuku);
-
-                    if ($result) {
-                        header('Content-Type: application/json');
-                        echo json_encode(array(
-                            'status' => 'success',
-                            'message' => 'Buku "' . $bukuExist['judulBuku'] . '" berhasil dihapus'
-                        ));
-                    } else {
-                        header('Content-Type: application/json');
-                        echo json_encode(array(
-                            'status' => 'error',
-                            'message' => 'Gagal menghapus data buku. Silakan coba lagi'
-                        ));
-                    }
-                } else {
-                    header('Content-Type: application/json');
-                    echo json_encode(array(
-                        'status' => 'error',
-                        'message' => 'Data buku tidak ditemukan'
-                    ));
-                }
-            } else {
-                header('Content-Type: application/json');
-                echo json_encode(array(
-                    'status' => 'error',
-                    'message' => 'ID Buku tidak valid'
-                ));
-            }
-        } catch (Exception $e) {
-            header('Content-Type: application/json');
-            echo json_encode(array(
-                'status' => 'error',
-                'message' => 'Terjadi kesalahan sistem: ' . $e->getMessage()
-            ));
-        }
-    }
 
 
     public function topik()
@@ -1339,43 +1195,7 @@ class Controller extends CI_Controller
         }
     }
 
-    // Method untuk mengambil detail buku via AJAX
-    public function getDetailBuku()
-    {
-        try {
-            $idBuku = $this->input->get('idBuku', TRUE);
 
-            if ($idBuku) {
-                $result = $this->Model->getDetailBuku($idBuku);
-
-                if ($result) {
-                    header('Content-Type: application/json');
-                    echo json_encode(array(
-                        'status' => 'success',
-                        'data' => $result
-                    ));
-                } else {
-                    header('Content-Type: application/json');
-                    echo json_encode(array(
-                        'status' => 'error',
-                        'message' => 'Data tidak ditemukan'
-                    ));
-                }
-            } else {
-                header('Content-Type: application/json');
-                echo json_encode(array(
-                    'status' => 'error',
-                    'message' => 'ID Buku tidak valid'
-                ));
-            }
-        } catch (Exception $e) {
-            header('Content-Type: application/json');
-            echo json_encode(array(
-                'status' => 'error',
-                'message' => $e->getMessage()
-            ));
-        }
-    }
 
     public function peminjaman()
     {

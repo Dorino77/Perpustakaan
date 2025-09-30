@@ -1,76 +1,207 @@
-<!-- application/views/edit_buku.php -->
+<?php
+defined('BASEPATH') or exit('No direct script access allowed');
+?>
+
 <div id="content-wrapper" class="d-flex flex-column">
-
     <div id="content">
-
-        <!-- Navbar -->
         <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
             <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
                 <i class="fa fa-bars"></i>
             </button>
             <ul class="navbar-nav ml-auto">
-                <img src="<?= base_url('img/kanisius.png'); ?>" alt="Logo" height="40">
+                <img src="<?= base_url('img/kanisius.png') ?>" style="max-height: 50px;">
             </ul>
         </nav>
 
-        <!-- Page Content -->
         <div class="container-fluid">
-            <h3 class="mb-4">Edit Buku</h3>
+            <div class="d-sm-flex align-items-center justify-content-between mb-4">
+                <h1 class="h3 mb-0 text-gray-800">Edit Buku</h1>
+            </div>
 
-            <?php if ($this->session->flashdata('pesan')): ?>
-                <div class="alert <?= $this->session->flashdata('type'); ?>">
-                    <?= $this->session->flashdata('pesan'); ?>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="card shadow mb-4">
+                        <div class="card-header py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Form Edit Buku</h6>
+                        </div>
+                        <div class="card-body">
+                            <form action="<?= base_url('Controller/updateBukuRef') ?>" method="POST">
+
+                                <input type="hidden" name="bkID" value="<?= htmlspecialchars($buku['bkID']) ?>">
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Kode Buku <span class="text-danger">*</span></label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkKode" id="bkKode"
+                                            value="<?= htmlspecialchars($buku['bkKode']) ?>" required maxlength="15">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Jenis</label>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" name="bkJenis" id="bkJenis">
+                                            <option value="">-- Pilih Jenis --</option>
+                                            <option value="Internal" <?= ($buku['bkJenis'] == 'Internal') ? 'selected' : '' ?>>Internal</option>
+                                            <option value="Eksternal" <?= ($buku['bkJenis'] == 'Eksternal') ? 'selected' : '' ?>>Eksternal</option>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Judul Buku <span class="text-danger">*</span></label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkJudul" id="bkJudul"
+                                            value="<?= htmlspecialchars($buku['bkJudul']) ?>" required maxlength="250">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Sub Judul</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkSubJudul" id="bkSubJudul"
+                                            value="<?= htmlspecialchars($buku['bkSubJudul']) ?>" maxlength="250">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Bahasa</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkBahasa" id="bkBahasa"
+                                            value="<?= htmlspecialchars($buku['bkBahasa']) ?>" maxlength="20">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Kode Klasifikasi</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkKodeKlasifikasi" id="bkKodeKlasifikasi"
+                                            value="<?= htmlspecialchars($buku['bkKodeKlasifiasi']) ?>" maxlength="20">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Kode Panggil</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkKodePanggil" id="bkKodePanggil"
+                                            value="<?= htmlspecialchars($buku['bkKodePanggil']) ?>" maxlength="20">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">ISBN 1</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkISBN1" id="bkISBN1"
+                                            value="<?= htmlspecialchars($buku['bkISBN1']) ?>" maxlength="25">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">ISBN 2</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkISBN2" id="bkISBN2"
+                                            value="<?= htmlspecialchars($buku['bkISBN2']) ?>" maxlength="25">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Tahun Terbit</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkTerbit" id="bkTerbit"
+                                            value="<?= htmlspecialchars($buku['bkTerbit']) ?>" maxlength="4">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Edisi</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkEdisi" id="bkEdisi"
+                                            value="<?= htmlspecialchars($buku['bkEdisi']) ?>" maxlength="20">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Halaman</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkHalaman" id="bkHalaman"
+                                            value="<?= htmlspecialchars($buku['bkHalaman']) ?>" maxlength="10">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Format</label>
+                                    <div class="col-sm-9">
+                                        <input type="text" class="form-control" name="bkFormat" id="bkFormat"
+                                            value="<?= htmlspecialchars($buku['bkFormat']) ?>" maxlength="10">
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Penerbit</label>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" name="bkPenerbit" id="bkPenerbit">
+                                            <option value="">-- Pilih Penerbit --</option>
+                                            <?php if (!empty($penerbit_list)): ?>
+                                                <?php foreach ($penerbit_list as $penerbit): ?>
+                                                    <option value="<?= $penerbit['pnbID'] ?>"
+                                                        <?= ($buku['bkPenerbit'] == $penerbit['pnbID']) ? 'selected' : '' ?>>
+                                                        <?= htmlspecialchars($penerbit['pnbNama']) ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Sinopsis</label>
+                                    <div class="col-sm-9">
+                                        <textarea class="form-control" name="bkSinopsis" id="bkSinopsis"
+                                            rows="4"><?= htmlspecialchars($buku['bkSinopsis']) ?></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <label class="col-sm-3 col-form-label">Topik</label>
+                                    <div class="col-sm-9">
+                                        <select class="form-control" name="bkTopik" id="bkTopik">
+                                            <option value="">-- Pilih Topik --</option>
+                                            <?php if (!empty($topik_list)): ?>
+                                                <?php foreach ($topik_list as $topik): ?>
+                                                    <option value="<?= $topik['topikID'] ?>"
+                                                        <?= ($buku['bkTopik'] == $topik['topikID']) ? 'selected' : '' ?>>
+                                                        <?= htmlspecialchars($topik['topikNama']) ?>
+                                                    </option>
+                                                <?php endforeach; ?>
+                                            <?php endif; ?>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="form-group row">
+                                    <div class="col-sm-9 offset-sm-3">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Update
+                                        </button>
+                                        <a href="<?= base_url('buku') ?>" class="btn btn-secondary">
+                                            <i class="fas fa-times"></i> Batal
+                                        </a>
+                                    </div>
+                                </div>
+
+                            </form>
+                        </div>
+                    </div>
                 </div>
-            <?php endif; ?>
-
-            <form action="<?= site_url('buku/update'); ?>" method="post" autocomplete="off" class="card shadow p-4">
-                <!-- ID buku hidden -->
-                <input type="hidden" name="idBuku" value="<?= htmlspecialchars($buku['idBuku'], ENT_QUOTES); ?>">
-
-                <div class="form-group mb-3">
-                    <label for="judulBuku">Judul Buku</label>
-                    <input type="text" name="judulBuku" id="judulBuku" class="form-control"
-                           value="<?= htmlspecialchars($buku['judulBuku'], ENT_QUOTES); ?>" required maxlength="255">
-                </div>
-
-                <div class="form-group mb-3">
-                    <label for="pengarang">Pengarang</label>
-                    <input type="text" name="pengarang" id="pengarang" class="form-control"
-                           value="<?= htmlspecialchars($buku['pengarang'], ENT_QUOTES); ?>" required maxlength="255">
-                </div>
-
-                <div class="form-group mb-3">
-                    <label for="penerbit">Penerbit</label>
-                    <input type="text" name="penerbit" id="penerbit" class="form-control"
-                           value="<?= htmlspecialchars($buku['penerbit'], ENT_QUOTES); ?>" required maxlength="255">
-                </div>
-
-                <div class="form-group mb-3">
-                    <label for="thnTerbit">Tahun Terbit</label>
-                    <input type="number" name="thnTerbit" id="thnTerbit" class="form-control"
-                           value="<?= htmlspecialchars($buku['thnTerbit'], ENT_QUOTES); ?>" required min="1900" max="<?= date('Y'); ?>">
-                </div>
-
-                <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary">
-                        <i class="fas fa-save"></i> Simpan Perubahan
-                    </button>
-                    <a href="<?= site_url('menu'); ?>" class="btn btn-secondary">
-                        <i class="fas fa-times"></i> Batal
-                    </a>
-                </div>
-            </form>
+            </div>
         </div>
-
     </div>
 
-    <!-- Footer -->
-    <footer class="sticky-footer bg-white mt-4">
+    <footer class="sticky-footer bg-white">
         <div class="container my-auto">
             <div class="copyright text-center my-auto">
-                <span>© <?= date("Y"); ?> PT Kanisius.</span>
+                <span>© <?php echo date("Y"); ?> PT Kanisius.</span>
             </div>
         </div>
     </footer>
-
 </div>

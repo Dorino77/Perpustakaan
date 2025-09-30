@@ -89,40 +89,12 @@
                 <div id="collapseBuku" class="collapse" aria-labelledby="headingBuku" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Buku:</h6>
-                        <a class="collapse-item" href="<?= base_url('menu') ?>">Daftar Buku</a>
+                        <a class="collapse-item" href="<?= base_url('buku') ?>">Daftar Buku</a>
                         <a class="collapse-item" href="<?= base_url('topik') ?>">Topik Buku</a>
                         <a class="collapse-item" href="<?= base_url('penerbit') ?>">Penerbit</a>
                     </div>
                 </div>
             </li>
-
-
-            <!-- Divider -->
-            <hr class="sidebar-divider my-0">
-
-            <!-- Edit Buku (Hanya Admin) -->
-            <li class="nav-item">
-                <a class="nav-link collapsed" href="#" data-toggle="collapse" data-target="#collapseKelolaBuku"
-                    aria-expanded="true" aria-controls="collapseKelolaBuku" id="editBuku">
-                    <i class="fas fa-edit"></i>
-                    <span>Kelola Buku</span>
-                </a>
-                <div id="collapseKelolaBuku" class="collapse" aria-labelledby="headingEditBuku" data-parent="#accordionSidebar">
-                    <div class="bg-white py-2 collapse-inner rounded">
-                        <h6 class="collapse-header">Edit Buku:</h6>
-                        <a class="collapse-item" href="<?= base_url('ubah_buku') ?>">Ubah Buku</a>
-                        <?php if ($this->session->userdata('role') == 'admin' || 'staff'): ?>
-                            <a class="collapse-item" href="<?= base_url('tambah_buku') ?>">Tambah Buku</a>
-                        <?php endif; ?>
-                        <?php if ($this->session->userdata('role') == 'admin'): ?>
-                            <a class="collapse-item" href="<?= base_url('hapus_buku') ?>">Hapus Buku</a>
-                        <?php endif; ?>
-                    </div>
-                </div>
-            </li>
-
-
-
             <!-- Divider -->
             <hr class="sidebar-divider my-0">
 

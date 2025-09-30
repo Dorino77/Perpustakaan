@@ -2,58 +2,40 @@
 defined('BASEPATH') or exit('No direct script access allowed');
 
 $route['default_controller'] = 'Controller';
-$route['404_override'] = '';
+$route['404_override']        = '';
 $route['translate_uri_dashes'] = FALSE;
 
-$route['index'] = 'Controller/index';
-$route['logout'] = 'Controller/logout';
-$route['menu'] = 'Controller/menu';
+$route['index']   = 'Controller/index';
+$route['logout']  = 'Controller/logout';
+$route['menu']    = 'Controller/menu';
 
-$route['topik'] = 'Controller/formTopik';
-$route['tambah/topik'] = 'Controller/formTambahTopik';
-$route['simpan_topik'] = 'Controller/tambahTopik';
-$route['edit/topik/(:num)'] = 'Controller/formEditTopik/$1'; // Route untuk form edit topik
-$route['update_topik'] = 'Controller/updateTopik'; // Route untuk proses update top
+$route['topik']             = 'Controller/formTopik';
+$route['tambah/topik']      = 'Controller/formTambahTopik';
+$route['simpan_topik']      = 'Controller/tambahTopik';
+$route['edit/topik/(:num)'] = 'Controller/formEditTopik/$1'; // Form edit topik
+$route['update_topik']      = 'Controller/updateTopik';      // Proses update topik
 
+$route['penerbit']                   = 'Controller/formPenerbit';            // Halaman utama penerbit
+$route['tambah/penerbit']            = 'Controller/formTambahPenerbit';      // Form tambah penerbit
+$route['simpan_penerbit']            = 'Controller/tambahPenerbit';          // Proses tambah penerbit
+$route['edit/penerbit/(:num)']       = 'Controller/formEditPenerbit/$1';     // Form edit penerbit
+$route['update_penerbit']            = 'Controller/updatePenerbit';          // Proses update penerbit
 
-// Routes untuk halaman penerbit
-$route['penerbit'] = 'Controller/formPenerbit';                    // GET - Halaman utama penerbit
-$route['Controller/formPenerbit'] = 'Controller/formPenerbit';     // GET - Halaman utama penerbit (explicit)
+// AJAX endpoints penerbit
+$route['ajax/penerbit']              = 'Controller/penerbit';
+$route['ajax/detail_penerbit']       = 'Controller/getDetailPenerbit';
 
-// Routes untuk tambah penerbit
-$route['tambah/penerbit'] = 'Controller/formTambahPenerbit';       // GET - Form tambah penerbit
-$route['Controller/formTambahPenerbit'] = 'Controller/formTambahPenerbit'; // GET - Form tambah penerbit (explicit)
-$route['Controller/tambahPenerbit'] = 'Controller/tambahPenerbit'; // POST - Proses tambah penerbit
+// Routes untuk ref_buku
+$route['buku']                       = 'Controller/formBuku';              // Halaman utama buku
+$route['tambah/buku']                = 'Controller/formTambahBukuRef';     // Form tambah buku
+$route['simpan_buku']                = 'Controller/tambahBukuRef';         // Proses tambah buku
+$route['edit/buku/(:num)']           = 'Controller/formEditBukuRef/$1';    // Form edit buku
+$route['update_buku']                = 'Controller/updateBukuRef';         // Proses update buku
 
-// Routes untuk edit penerbit
-$route['edit_penerbit/(:num)'] = 'Controller/formEditPenerbit/$1'; // GET - Form edit penerbit
-$route['Edit/Penerbit/(:num)'] = 'Controller/formEditPenerbit/$1'; // GET - Form edit penerbit (explicit)
-$route['Controller/updatePenerbit'] = 'Controller/updatePenerbit'; // POST - Proses update penerbit
+// AJAX endpoints ref_buku
+$route['ajax/buku_ref']              = 'Controller/bukuRef';
+$route['ajax/detail_buku_ref']       = 'Controller/getDetailBukuRef';
 
-// Routes untuk AJAX endpoints penerbit
-$route['Controller/penerbit'] = 'Controller/penerbit';             // GET - AJAX data penerbit untuk tabel
-$route['Controller/getDetailPenerbit'] = 'Controller/getDetailPenerbit'; // GET - AJAX detail penerbit untuk modal
-
-
-
-
-// Routes untuk buku
-$route['tambah_buku'] = 'Controller/formTambahBuku';
-$route['ubah_buku'] = 'Controller/formUbahBuku';
-$route['buku/(:num)/edit'] = 'Controller/formEditBuku/$1';  // Route untuk form edit
-$route['buku/update'] = 'Controller/updateBuku';           // Route untuk proses update
-
-// Route untuk form hapus buku
-$route['hapus_buku'] = 'Controller/formHapusBuku';
-$route['proses_hapus_buku'] = 'Controller/hapusBuku';
-
-$route['peminjaman'] = 'Controller/peminjaman';
-
-$route['cetak_label'] = 'Controller/formCetakLabel';  // Route untuk form cetak label
-$route['cetak_barcode'] = 'Controller/formCetakBarcode';  // Route untuk form cetak barcode
-
-// Routes untuk AJAX calls
-$route['Controller/contoh1'] = 'Controller/contoh1';
-$route['Controller/contoh2'] = 'Controller/contoh2';
-$route['Controller/getDetailBuku'] = 'Controller/getDetailBuku';
-$route['Controller/hapusBuku'] = 'Controller/hapusBuku';
+$route['peminjaman']                 = 'Controller/peminjaman';
+$route['cetak_label']                = 'Controller/formCetakLabel';
+$route['cetak_barcode']              = 'Controller/formCetakBarcode';
