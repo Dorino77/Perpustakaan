@@ -31,6 +31,8 @@ $route['tambah/buku']                = 'Controller/formTambahBukuRef';     // Fo
 $route['simpan_buku']                = 'Controller/tambahBukuRef';         // Proses tambah buku
 $route['edit/buku/(:num)']           = 'Controller/formEditBukuRef/$1';    // Form edit buku
 $route['update_buku']                = 'Controller/updateBukuRef';         // Proses update buku
+$route['ajax/buku_internal'] = 'Controller/bukuInternal';
+$route['ajax/detail_buku_internal'] = 'Controller/getDetailBukuInternal';
 
 // AJAX endpoints ref_buku
 $route['ajax/buku_ref']              = 'Controller/bukuRef';

@@ -588,6 +588,77 @@ class Controller extends CI_Controller
     }
 
 
+    // Method untuk mengambil data buku internal via AJAX
+    public function bukuInternal()
+    {
+        try {
+            header('Content-Type: application/json');
+
+            $result = $this->Model->getBukuInternal();
+
+            if ($result && $result->num_rows() > 0) {
+                $data = array();
+                foreach ($result->result() as $row) {
+                    $data[] = array(
+                        'prodID'     => $row->prodID,
+                        'prodSeri'   => $row->prodSeri ?? '-',
+                        'prodDesc3'  => $row->prodDesc3 ?? '-',
+                        'prodKet'    => $row->prodKet ?? '-',
+                        'prodISBN'   => $row->prodISBN ?? '-',
+                        'prodUkuran' => $row->prodUkuran ?? '-',
+                        'prodFormat' => $row->prodFormat ?? '-',
+                        'prodHalaman' => $row->prodHalaman ?? '-',
+                        'prodTerbit' => $row->prodTerbit ?? '-'
+                    );
+                }
+
+                echo json_encode($data, JSON_UNESCAPED_UNICODE);
+            } else {
+                echo json_encode([]);
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error mengambil buku internal: ' . $e->getMessage());
+            echo json_encode([]);
+        }
+    }
+
+    // Method untuk mengambil detail buku internal via AJAX
+    public function getDetailBukuInternal()
+    {
+        try {
+            header('Content-Type: application/json');
+
+            $prodID = $this->input->get('prodID', TRUE);
+
+            if (empty($prodID)) {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Produk ID tidak ditemukan'
+                ]);
+                return;
+            }
+
+            $detail = $this->Model->getDetailBukuInternal($prodID);
+
+            if ($detail) {
+                echo json_encode([
+                    'status' => 'success',
+                    'data' => $detail
+                ], JSON_UNESCAPED_UNICODE);
+            } else {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Data buku tidak ditemukan'
+                ]);
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in getDetailBukuInternal: ' . $e->getMessage());
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ]);
+        }
+    }
 
 
 
@@ -1114,84 +1185,6 @@ class Controller extends CI_Controller
             $this->session->set_flashdata('type', 'alert-danger');
             $this->session->set_flashdata('pesan', '<strong>Error!</strong> Terjadi kesalahan sistem: ' . $e->getMessage());
             redirect('Controller/formTambahTopik');
-        }
-    }
-
-
-    // Method untuk AJAX - ambil data buku (UPDATED - Added ISBN)
-    public function contoh1()
-    {
-        try {
-            // Pastikan query mengambil semua kolom termasuk ISBN, cover_buku dan pdf_buku
-            $this->db->select('idBuku, judulBuku, pengarang, penerbit, thnTerbit, isbn, cover_buku, pdf_buku');
-            $this->db->from('buku');
-            $this->db->order_by('idBuku', 'DESC'); // Urutkan dari yang terbaru
-            $result = $this->db->get();
-
-            if ($result && $result->num_rows() > 0) {
-                $data = array();
-                foreach ($result->result() as $row) {
-
-                    // Debug log untuk setiap buku
-                    log_message('debug', 'Processing book ID: ' . $row->idBuku .
-                        ', Cover length: ' . (isset($row->cover_buku) ? strlen($row->cover_buku) : 'NULL'));
-
-                    // Process cover - handle base64 data
-                    $cover_data = '';
-                    if (isset($row->cover_buku) && !empty($row->cover_buku) && $row->cover_buku !== null) {
-                        $cover_raw = $row->cover_buku;
-
-                        // Cek apakah ini base64 valid
-                        if (base64_decode($cover_raw, true) !== false && strlen($cover_raw) > 50) {
-                            // It's valid base64, use it directly
-                            $cover_data = $cover_raw;
-                        } else if (file_exists($cover_raw)) {
-                            // It might be a file path, convert to base64
-                            $imageData = file_get_contents($cover_raw);
-                            if ($imageData !== false) {
-                                $cover_data = base64_encode($imageData);
-                            }
-                        }
-                    }
-
-                    // Process PDF indicator
-                    $has_pdf = false;
-                    if (isset($row->pdf_buku) && !empty($row->pdf_buku) && $row->pdf_buku !== null) {
-                        $has_pdf = true;
-                    }
-
-                    $data[] = array(
-                        'idBuku'     => $row->idBuku ?? '',
-                        'judulBuku'  => $row->judulBuku ?? '',
-                        'pengarang'  => $row->pengarang ?? '',
-                        'penerbit'   => $row->penerbit ?? '',
-                        'thnTerbit'  => $row->thnTerbit ?? '',
-                        'isbn'       => $row->isbn ?? '', // ADDED ISBN
-                        'cover_buku' => $cover_data,        // base64 data atau kosong
-                        'has_pdf'    => $has_pdf
-                    );
-                }
-
-                // Debug log total
-                log_message('debug', 'Total books with cover: ' .
-                    count(array_filter($data, function ($item) {
-                        return !empty($item['cover_buku']);
-                    })));
-
-                $this->output
-                    ->set_content_type('application/json')
-                    ->set_output(json_encode($data, JSON_UNESCAPED_UNICODE));
-            } else {
-                log_message('debug', 'No books found in database');
-                $this->output
-                    ->set_content_type('application/json')
-                    ->set_output(json_encode([]));
-            }
-        } catch (Exception $e) {
-            log_message('error', 'Error in contoh1: ' . $e->getMessage());
-            $this->output
-                ->set_content_type('application/json')
-                ->set_output(json_encode(['error' => $e->getMessage()]));
         }
     }
 

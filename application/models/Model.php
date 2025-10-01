@@ -81,24 +81,25 @@ class Model extends CI_Model
                 }
             }
 
-            // Sanitize data
+            // Sanitize data - HAPUS escape_str(), cukup trim saja
             $insert_data = array(
-                'bkKode'            => $this->db->escape_str(trim($data['bkKode'])),
-                'bkJenis'           => isset($data['bkJenis']) ? $this->db->escape_str(trim($data['bkJenis'])) : null,
-                'bkJudul'           => $this->db->escape_str(trim($data['bkJudul'])),
-                'bkSubJudul'        => isset($data['bkSubJudul']) ? $this->db->escape_str(trim($data['bkSubJudul'])) : null,
-                'bkBahasa'          => isset($data['bkBahasa']) ? $this->db->escape_str(trim($data['bkBahasa'])) : null,
-                'bkKodeKlasifiasi' => isset($data['bkKodeKlasifiasi']) ? $this->db->escape_str(trim($data['bkKodeKlasifiasi'])) : null,
-                'bkKodePanggil'     => isset($data['bkKodePanggil']) ? $this->db->escape_str(trim($data['bkKodePanggil'])) : null,
-                'bkISBN1'           => isset($data['bkISBN1']) ? $this->db->escape_str(trim($data['bkISBN1'])) : null,
-                'bkISBN2'           => isset($data['bkISBN2']) ? $this->db->escape_str(trim($data['bkISBN2'])) : null,
-                'bkTerbit'          => isset($data['bkTerbit']) ? $this->db->escape_str(trim($data['bkTerbit'])) : null,
-                'bkEdisi'           => isset($data['bkEdisi']) ? $this->db->escape_str(trim($data['bkEdisi'])) : null,
-                'bkHalaman'         => isset($data['bkHalaman']) ? $this->db->escape_str(trim($data['bkHalaman'])) : null,
-                'bkFormat'          => isset($data['bkFormat']) ? $this->db->escape_str(trim($data['bkFormat'])) : null,
-                'bkPenerbit'        => isset($data['bkPenerbit']) && is_numeric($data['bkPenerbit']) ? (int)$data['bkPenerbit'] : null,
-                'bkSinopsis'        => isset($data['bkSinopsis']) ? $this->db->escape_str(trim($data['bkSinopsis'])) : null,
-                'bkTopik'           => isset($data['bkTopik']) && is_numeric($data['bkTopik']) ? (int)$data['bkTopik'] : null
+
+                'bkKode'            => trim($data['bkKode']),
+                'bkJenis'           => !empty($data['bkJenis']) ? trim($data['bkJenis']) : null,
+                'bkJudul'           => trim($data['bkJudul']),
+                'bkSubJudul'        => !empty($data['bkSubJudul']) ? trim($data['bkSubJudul']) : null,
+                'bkBahasa'          => !empty($data['bkBahasa']) ? trim($data['bkBahasa']) : null,
+                'bkKodeKlasifiasi'  => !empty($data['bkKodeKlasifiasi']) ? trim($data['bkKodeKlasifiasi']) : null,
+                'bkKodePanggil'     => !empty($data['bkKodePanggil']) ? trim($data['bkKodePanggil']) : null,
+                'bkISBN1'           => !empty($data['bkISBN1']) ? trim($data['bkISBN1']) : null,
+                'bkISBN2'           => !empty($data['bkISBN2']) ? trim($data['bkISBN2']) : null,
+                'bkTerbit'          => !empty($data['bkTerbit']) ? trim($data['bkTerbit']) : null,
+                'bkEdisi'           => !empty($data['bkEdisi']) ? trim($data['bkEdisi']) : null,
+                'bkHalaman'         => !empty($data['bkHalaman']) ? trim($data['bkHalaman']) : null,
+                'bkFormat'          => !empty($data['bkFormat']) ? trim($data['bkFormat']) : null,
+                'bkPenerbit'        => !empty($data['bkPenerbit']) && is_numeric($data['bkPenerbit']) ? (int)$data['bkPenerbit'] : null,
+                'bkSinopsis'        => !empty($data['bkSinopsis']) ? trim($data['bkSinopsis']) : null,
+                'bkTopik'           => !empty($data['bkTopik']) && is_numeric($data['bkTopik']) ? (int)$data['bkTopik'] : null
             );
 
             // Insert ke database
@@ -147,6 +148,54 @@ class Model extends CI_Model
             }
         } catch (Exception $e) {
             log_message('error', 'Error in getBukuRef(): ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Method untuk mengambil data buku internal dari vkbs_invtf
+    public function getBukuInternal()
+    {
+        try {
+            $query = "SELECT prodID, prodSeri, prodDesc3, prodKet, prodISBN, 
+                         prodUkuran, prodFormat, prodHalaman, prodTerbit 
+                  FROM vkbs_invtf 
+                  ORDER BY prodID DESC";
+            $result = $this->db->query($query);
+
+            if ($result) {
+                return $result;
+            } else {
+                log_message('error', 'Query failed in getBukuInternal(): ' . $this->db->error()['message']);
+                return false;
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in getBukuInternal(): ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    // Method untuk mengambil detail buku internal berdasarkan prodID
+    public function getDetailBukuInternal($prodID)
+    {
+        try {
+            if (empty($prodID)) {
+                return false;
+            }
+
+            $query = "SELECT prodID, prodSeri, prodDesc3, prodKet, prodISBN, 
+                         prodUkuran, prodFormat, prodHalaman, prodTerbit 
+                  FROM vkbs_invtf 
+                  WHERE prodID = ?";
+            $result = $this->db->query($query, array($prodID));
+
+            if ($result && $result->num_rows() > 0) {
+                return $result->row_array();
+            } else {
+                log_message('debug', 'No internal book found with prodID: ' . $prodID);
+                return false;
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in getDetailBukuInternal: ' . $e->getMessage());
             return false;
         }
     }
@@ -201,24 +250,24 @@ class Model extends CI_Model
                 }
             }
 
-            // Sanitize data
+            // Sanitize data - HAPUS escape_str()
             $update_data = array(
-                'bkKode'            => $this->db->escape_str(trim($data['bkKode'])),
-                'bkJenis'           => isset($data['bkJenis']) ? $this->db->escape_str(trim($data['bkJenis'])) : null,
-                'bkJudul'           => $this->db->escape_str(trim($data['bkJudul'])),
-                'bkSubJudul'        => isset($data['bkSubJudul']) ? $this->db->escape_str(trim($data['bkSubJudul'])) : null,
-                'bkBahasa'          => isset($data['bkBahasa']) ? $this->db->escape_str(trim($data['bkBahasa'])) : null,
-                'bkKodeKlasifiasi' => isset($data['bkKodeKlasifiasi']) ? $this->db->escape_str(trim($data['bkKodeKlasifiasi'])) : null,
-                'bkKodePanggil'     => isset($data['bkKodePanggil']) ? $this->db->escape_str(trim($data['bkKodePanggil'])) : null,
-                'bkISBN1'           => isset($data['bkISBN1']) ? $this->db->escape_str(trim($data['bkISBN1'])) : null,
-                'bkISBN2'           => isset($data['bkISBN2']) ? $this->db->escape_str(trim($data['bkISBN2'])) : null,
-                'bkTerbit'          => isset($data['bkTerbit']) ? $this->db->escape_str(trim($data['bkTerbit'])) : null,
-                'bkEdisi'           => isset($data['bkEdisi']) ? $this->db->escape_str(trim($data['bkEdisi'])) : null,
-                'bkHalaman'         => isset($data['bkHalaman']) ? $this->db->escape_str(trim($data['bkHalaman'])) : null,
-                'bkFormat'          => isset($data['bkFormat']) ? $this->db->escape_str(trim($data['bkFormat'])) : null,
-                'bkPenerbit'        => isset($data['bkPenerbit']) && is_numeric($data['bkPenerbit']) ? (int)$data['bkPenerbit'] : null,
-                'bkSinopsis'        => isset($data['bkSinopsis']) ? $this->db->escape_str(trim($data['bkSinopsis'])) : null,
-                'bkTopik'           => isset($data['bkTopik']) && is_numeric($data['bkTopik']) ? (int)$data['bkTopik'] : null
+                'bkKode'            => trim($data['bkKode']),
+                'bkJenis'           => !empty($data['bkJenis']) ? trim($data['bkJenis']) : null,
+                'bkJudul'           => trim($data['bkJudul']),
+                'bkSubJudul'        => !empty($data['bkSubJudul']) ? trim($data['bkSubJudul']) : null,
+                'bkBahasa'          => !empty($data['bkBahasa']) ? trim($data['bkBahasa']) : null,
+                'bkKodeKlasifiasi'  => !empty($data['bkKodeKlasifiasi']) ? trim($data['bkKodeKlasifiasi']) : null,
+                'bkKodePanggil'     => !empty($data['bkKodePanggil']) ? trim($data['bkKodePanggil']) : null,
+                'bkISBN1'           => !empty($data['bkISBN1']) ? trim($data['bkISBN1']) : null,
+                'bkISBN2'           => !empty($data['bkISBN2']) ? trim($data['bkISBN2']) : null,
+                'bkTerbit'          => !empty($data['bkTerbit']) ? trim($data['bkTerbit']) : null,
+                'bkEdisi'           => !empty($data['bkEdisi']) ? trim($data['bkEdisi']) : null,
+                'bkHalaman'         => !empty($data['bkHalaman']) ? trim($data['bkHalaman']) : null,
+                'bkFormat'          => !empty($data['bkFormat']) ? trim($data['bkFormat']) : null,
+                'bkPenerbit'        => !empty($data['bkPenerbit']) && is_numeric($data['bkPenerbit']) ? (int)$data['bkPenerbit'] : null,
+                'bkSinopsis'        => !empty($data['bkSinopsis']) ? trim($data['bkSinopsis']) : null,
+                'bkTopik'           => !empty($data['bkTopik']) && is_numeric($data['bkTopik']) ? (int)$data['bkTopik'] : null
             );
 
             // Update database

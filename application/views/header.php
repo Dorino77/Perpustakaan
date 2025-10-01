@@ -89,9 +89,9 @@
                 <div id="collapseBuku" class="collapse" aria-labelledby="headingBuku" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Buku:</h6>
-                        <a class="collapse-item" href="<?= base_url('buku') ?>">Daftar Buku</a>
                         <a class="collapse-item" href="<?= base_url('topik') ?>">Topik Buku</a>
                         <a class="collapse-item" href="<?= base_url('penerbit') ?>">Penerbit</a>
+                        <a class="collapse-item" href="<?= base_url('buku') ?>">Daftar Buku</a>
                     </div>
                 </div>
             </li>
