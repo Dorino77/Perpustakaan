@@ -47,7 +47,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                         <select class="form-control" name="bkJenis" id="bkJenis" required>
                                             <option value="">-- Pilih Jenis --</option>
                                             <option value="Internal" <?= (isset($buku['bkJenis']) && $buku['bkJenis'] == 'Internal') ? 'selected' : '' ?>>Internal</option>
-                                            <option value="Eksternal" <?= (isset($buku['bkJenis']) && $buku['bkJenis'] == 'Eksternal') ? 'selected' : '' ?>>Eksternal</option>
+                                            <option value="Ekxternal" <?= (isset($buku['bkJenis']) && $buku['bkJenis'] == 'Ekxternal') ? 'selected' : '' ?>>Ekxternal</option>
                                         </select>
                                     </div>
                                 </div>

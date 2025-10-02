@@ -34,7 +34,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                         <select class="form-control" name="bkJenis" id="bkJenis" required>
                                             <option value="">-- Pilih Jenis --</option>
                                             <option value="Internal">Internal</option>
-                                            <option value="Eksternal">Eksternal</option>
+                                            <option value="Ekxternal">Eksternal</option>
                                         </select>
                                     </div>
                                 </div>
@@ -327,7 +327,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 $('#bkPenerbit').val('');
                 $('#bkTopik').val('');
 
-            } else if (jenis === 'Eksternal') {
+            } else if (jenis === 'Ekxternal') {
                 // Sembunyikan tombol pilih buku internal
                 $('#btnPilihBukuInternal').hide();
                 $('#bkKode').attr('readonly', false);
