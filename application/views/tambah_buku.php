@@ -45,7 +45,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     <div class="col-sm-9">
                                         <div class="input-group">
                                             <input type="text" class="form-control" name="bkKode" id="bkKode"
-                                                placeholder="Masukkan kode buku" required maxlength="15" readonly>
+                                                placeholder="Pilih jenis terlebih dahulu" required maxlength="15">
                                             <div class="input-group-append">
                                                 <button type="button" class="btn btn-info" id="btnPilihBukuInternal" style="display:none;">
                                                     <i class="fas fa-search"></i> Pilih Buku Internal
@@ -229,7 +229,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 <!-- Modal Pilih Buku Internal -->
 <div class="modal fade" id="modalBukuInternal" tabindex="-1" role="dialog" aria-labelledby="modalBukuInternalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document">
+    <div class="modal-dialog modal-xl" role="document" style="max-width: 95%;">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
                 <h5 class="modal-title" id="modalBukuInternalLabel">
@@ -250,18 +250,17 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 </div>
 
                 <!-- Tabel Buku Internal -->
-                <div id="tableBukuInternalContainer" style="display: none;">
-                    <table id="tabelBukuInternal" class="display nowrap table table-striped table-bordered" style="width:100%">
+                <div id="tableBukuInternalContainer" style="display: none; overflow-x: auto;">
+                    <table id="tabelBukuInternal" class="display table table-striped table-bordered table-sm" style="width:100%; font-size: 13px;">
                         <thead>
                             <tr>
-                                <th>Prod ID</th>
-                                <th>Seri</th>
-                                <th>Judul</th>
-                                <th>ISBN</th>
-                                <th>Format</th>
-                                <th>Halaman</th>
-                                <th>Tahun</th>
-                                <th>Aksi</th>
+                                <th style="width: 80px">Prod ID</th>
+                                <th style="width: 120px">Seri</th>
+                                <th style="min-width: 250px">Judul</th>
+                                <th style="width: 130px">ISBN</th>
+                                <th style="width: 70px">Format</th>
+                                <th style="width: 60px">Hal</th>
+                                <th style="width: 90px">Aksi</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -287,9 +286,27 @@ defined('BASEPATH') or exit('No direct script access allowed');
 <link rel="stylesheet" type="text/css" href="<?= base_url('vendor/datatables/jquery.dataTables.min.css') ?>">
 <script type="text/javascript" charset="utf8" src="<?= base_url('vendor/datatables/jquery.dataTables.min.js') ?>"></script>
 
+<style>
+    /* Pastikan field readonly terlihat berbeda */
+    input[readonly] {
+        background-color: #e9ecef !important;
+        cursor: not-allowed;
+    }
+
+    /* Field yang bisa diisi harus terlihat normal */
+    input:not([readonly]) {
+        background-color: #ffffff !important;
+        cursor: text;
+    }
+</style>
+
 <script>
     $(document).ready(function() {
         var bukuInternalTable = null;
+
+        // Set initial state - field readonly sampai jenis dipilih
+        $('#bkKode').prop('readonly', true);
+        $('#bkKode').css('background-color', '#e9ecef');
 
         // Event handler untuk perubahan Jenis
         $('#bkJenis').change(function() {
@@ -299,6 +316,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 // Tampilkan tombol pilih buku internal
                 $('#btnPilihBukuInternal').show();
                 $('#bkKode').attr('readonly', true);
+                $('#bkKode').attr('placeholder', 'Klik tombol untuk memilih buku');
                 $('#kodeBukuHelp').text('Klik tombol untuk memilih buku internal');
 
                 // Sembunyikan field Penerbit dan Topik
@@ -313,19 +331,21 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 // Sembunyikan tombol pilih buku internal
                 $('#btnPilihBukuInternal').hide();
                 $('#bkKode').attr('readonly', false);
+                $('#bkKode').attr('placeholder', 'Masukkan kode buku');
                 $('#kodeBukuHelp').text('Masukkan kode buku manual');
 
                 // Tampilkan field Penerbit dan Topik
                 $('#rowPenerbit').show();
                 $('#rowTopik').show();
 
-                // Reset form
+                // Reset form kecuali field yang sudah diisi manual
                 $('#bkKode').val('');
 
             } else {
                 // Reset semua
                 $('#btnPilihBukuInternal').hide();
                 $('#bkKode').attr('readonly', false);
+                $('#bkKode').attr('placeholder', 'Masukkan kode buku');
                 $('#kodeBukuHelp').text('Pilih jenis terlebih dahulu');
                 $('#rowPenerbit').show();
                 $('#rowTopik').show();
@@ -367,7 +387,13 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                 data: "prodSeri"
                             },
                             {
-                                data: "prodDesc3"
+                                data: "prodDesc3",
+                                render: function(data, type, row) {
+                                    if (type === 'display' && data && data.length > 60) {
+                                        return '<span title="' + data + '">' + data.substr(0, 60) + '...</span>';
+                                    }
+                                    return data || '-';
+                                }
                             },
                             {
                                 data: "prodISBN"
@@ -379,10 +405,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                 data: "prodHalaman"
                             },
                             {
-                                data: "prodTerbit"
-                            },
-                            {
                                 data: null,
+                                orderable: false,
                                 render: function(data, type, row) {
                                     return '<button class="btn btn-sm btn-success btn-pilih-internal" ' +
                                         'data-prodid="' + row.prodID + '">' +
@@ -394,7 +418,37 @@ defined('BASEPATH') or exit('No direct script access allowed');
                             url: "//cdn.datatables.net/plug-ins/1.10.24/i18n/Indonesian.json"
                         },
                         pageLength: 10,
-                        responsive: true
+                        scrollX: true,
+                        autoWidth: false,
+                        columnDefs: [{
+                                width: "10%",
+                                targets: 0
+                            },
+                            {
+                                width: "10%",
+                                targets: 1
+                            },
+                            {
+                                width: "40%",
+                                targets: 2
+                            },
+                            {
+                                width: "15%",
+                                targets: 3
+                            },
+                            {
+                                width: "8%",
+                                targets: 4
+                            },
+                            {
+                                width: "7%",
+                                targets: 5
+                            },
+                            {
+                                width: "10%",
+                                targets: 6
+                            }
+                        ]
                     });
                 },
                 error: function(xhr, status, error) {

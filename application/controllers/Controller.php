@@ -361,17 +361,10 @@ class Controller extends CI_Controller
     public function tambahBukuRef()
     {
         try {
-            // Cek session login
-            // if (!isset($_SESSION["id_perpus"])) {
-            //     $this->session->set_flashdata('type', 'alert-danger');
-            //     $this->session->set_flashdata('pesan', '<strong>Error!</strong> Anda harus login terlebih dahulu');
-            //     redirect();
-            //     return;
-            // }
-
             // Validasi input
             $this->form_validation->set_rules('bkKode', 'Kode Buku', 'required|trim|max_length[15]');
             $this->form_validation->set_rules('bkJudul', 'Judul Buku', 'required|trim|max_length[250]');
+            $this->form_validation->set_rules('bkJenis', 'Jenis Buku', 'required'); // PASTIKAN INI ADA
 
             if ($this->form_validation->run() == FALSE) {
                 $this->session->set_flashdata('type', 'alert-danger');
@@ -396,7 +389,7 @@ class Controller extends CI_Controller
                 'bkJudul'           => $this->input->post('bkJudul', TRUE),
                 'bkSubJudul'        => $this->input->post('bkSubJudul', TRUE),
                 'bkBahasa'          => $this->input->post('bkBahasa', TRUE),
-                'bkKodeKlasifiasi' => $this->input->post('bkKodeKlasifiasi', TRUE),
+                'bkKodeKlasifiasi'  => $this->input->post('bkKodeKlasifiasi', TRUE),
                 'bkKodePanggil'     => $this->input->post('bkKodePanggil', TRUE),
                 'bkISBN1'           => $this->input->post('bkISBN1', TRUE),
                 'bkISBN2'           => $this->input->post('bkISBN2', TRUE),
@@ -408,6 +401,9 @@ class Controller extends CI_Controller
                 'bkSinopsis'        => $this->input->post('bkSinopsis', TRUE),
                 'bkTopik'           => $this->input->post('bkTopik', TRUE)
             );
+
+            // DEBUG: Log data yang akan disimpan
+            log_message('debug', 'Data buku yang akan disimpan: ' . print_r($data, true));
 
             // Simpan ke database
             $result = $this->Model->tambahBukuRef($data);

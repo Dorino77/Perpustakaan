@@ -73,7 +73,7 @@ class Model extends CI_Model
     {
         try {
             // Validasi data yang diperlukan
-            $required_fields = ['bkKode', 'bkJudul'];
+            $required_fields = ['bkKode', 'bkJudul', 'bkJenis']; // TAMBAHKAN bkJenis di sini
             foreach ($required_fields as $field) {
                 if (!isset($data[$field]) || empty($data[$field])) {
                     log_message('error', "Missing required field: {$field}");
@@ -81,11 +81,10 @@ class Model extends CI_Model
                 }
             }
 
-            // Sanitize data - HAPUS escape_str(), cukup trim saja
+            // Sanitize data - UBAH cara handle bkJenis
             $insert_data = array(
-
                 'bkKode'            => trim($data['bkKode']),
-                'bkJenis'           => !empty($data['bkJenis']) ? trim($data['bkJenis']) : null,
+                'bkJenis'           => trim($data['bkJenis']), // LANGSUNG TRIM, TIDAK DICEK EMPTY
                 'bkJudul'           => trim($data['bkJudul']),
                 'bkSubJudul'        => !empty($data['bkSubJudul']) ? trim($data['bkSubJudul']) : null,
                 'bkBahasa'          => !empty($data['bkBahasa']) ? trim($data['bkBahasa']) : null,
@@ -101,6 +100,9 @@ class Model extends CI_Model
                 'bkSinopsis'        => !empty($data['bkSinopsis']) ? trim($data['bkSinopsis']) : null,
                 'bkTopik'           => !empty($data['bkTopik']) && is_numeric($data['bkTopik']) ? (int)$data['bkTopik'] : null
             );
+
+            // LOG untuk debugging
+            log_message('debug', 'Insert data bkJenis: ' . $insert_data['bkJenis']);
 
             // Insert ke database
             $result = $this->db->insert('ref_buku', $insert_data);
@@ -242,7 +244,7 @@ class Model extends CI_Model
             }
 
             // Validasi data yang diperlukan
-            $required_fields = ['bkKode', 'bkJudul'];
+            $required_fields = ['bkKode', 'bkJudul', 'bkJenis'];
             foreach ($required_fields as $field) {
                 if (!isset($data[$field]) || empty($data[$field])) {
                     log_message('error', "Missing required field for update: {$field}");
@@ -253,7 +255,7 @@ class Model extends CI_Model
             // Sanitize data - HAPUS escape_str()
             $update_data = array(
                 'bkKode'            => trim($data['bkKode']),
-                'bkJenis'           => !empty($data['bkJenis']) ? trim($data['bkJenis']) : null,
+                'bkJenis'           => trim($data['bkJenis']),
                 'bkJudul'           => trim($data['bkJudul']),
                 'bkSubJudul'        => !empty($data['bkSubJudul']) ? trim($data['bkSubJudul']) : null,
                 'bkBahasa'          => !empty($data['bkBahasa']) ? trim($data['bkBahasa']) : null,
