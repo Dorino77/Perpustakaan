@@ -44,13 +44,14 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Jenis <span class="text-danger">*</span></label>
                                     <div class="col-sm-9">
-                                        <select class="form-control" name="bkJenis" id="bkJenis" required>
+                                        <select class="form-control" name="bkJenis" id="bkJenis" required disabled>
                                             <option value="">-- Pilih Jenis --</option>
                                             <option value="Internal" <?= (isset($buku['bkJenis']) && $buku['bkJenis'] == 'Internal') ? 'selected' : '' ?>>Internal</option>
                                             <option value="Ekxternal" <?= (isset($buku['bkJenis']) && $buku['bkJenis'] == 'Ekxternal') ? 'selected' : '' ?>>Ekxternal</option>
                                         </select>
                                     </div>
                                 </div>
+
 
                                 <!-- Judul -->
                                 <div class="form-group row">

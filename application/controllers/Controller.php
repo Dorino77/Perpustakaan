@@ -441,10 +441,15 @@ class Controller extends CI_Controller
                 $data = array();
                 foreach ($result->result() as $row) {
                     $data[] = array(
-                        'bkID'     => $row->bkID,
-                        'bkKode'   => $row->bkKode,
-                        'bkJudul'  => $row->bkJudul,
-                        'bkISBN1'  => $row->bkISBN1 ?? '-'
+                        'bkID'       => $row->bkID ?? '',
+                        'bkKode'     => $row->bkKode ?? '-',
+                        'bkJenis'    => $row->bkJenis ?? '-',
+                        'bkJudul'    => $row->bkJudul ?? '-',
+                        'bkBahasa'   => $row->bkBahasa ?? '-',
+                        'bkTerbit'   => $row->bkTerbit ?? '-',
+                        'bkEdisi'    => $row->bkEdisi ?? '-',
+                        'bkISBN1'    => $row->bkISBN1 ?? '-',
+                        'topikNama'  => $row->topikNama ?? '-'
                     );
                 }
 
@@ -588,7 +593,77 @@ class Controller extends CI_Controller
     }
 
 
+    // Method untuk mengambil data buku internal via AJAX
+    public function bukuInternal()
+    {
+        try {
+            header('Content-Type: application/json');
 
+            $result = $this->Model->getBukuInternal();
+
+            if ($result && $result->num_rows() > 0) {
+                $data = array();
+                foreach ($result->result() as $row) {
+                    $data[] = array(
+                        'prodID'     => $row->prodID,
+                        'prodSeri'   => $row->prodSeri ?? '-',
+                        'prodDesc3'  => $row->prodDesc3 ?? '-',
+                        'prodKet'    => $row->prodKet ?? '-',
+                        'prodISBN'   => $row->prodISBN ?? '-',
+                        'prodUkuran' => $row->prodUkuran ?? '-',
+                        'prodFormat' => $row->prodFormat ?? '-',
+                        'prodHalaman' => $row->prodHalaman ?? '-',
+                        'prodTerbit' => $row->prodTerbit ?? '-'
+                    );
+                }
+
+                echo json_encode($data, JSON_UNESCAPED_UNICODE);
+            } else {
+                echo json_encode([]);
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error mengambil buku internal: ' . $e->getMessage());
+            echo json_encode([]);
+        }
+    }
+
+    // Method untuk mengambil detail buku internal via AJAX
+    public function getDetailBukuInternal()
+    {
+        try {
+            header('Content-Type: application/json');
+
+            $prodID = $this->input->get('prodID', TRUE);
+
+            if (empty($prodID)) {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Produk ID tidak ditemukan'
+                ]);
+                return;
+            }
+
+            $detail = $this->Model->getDetailBukuInternal($prodID);
+
+            if ($detail) {
+                echo json_encode([
+                    'status' => 'success',
+                    'data' => $detail
+                ], JSON_UNESCAPED_UNICODE);
+            } else {
+                echo json_encode([
+                    'status' => 'error',
+                    'message' => 'Data buku tidak ditemukan'
+                ]);
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in getDetailBukuInternal: ' . $e->getMessage());
+            echo json_encode([
+                'status' => 'error',
+                'message' => 'Terjadi kesalahan: ' . $e->getMessage()
+            ]);
+        }
+    }
 
 
     // Method untuk menampilkan form edit topik

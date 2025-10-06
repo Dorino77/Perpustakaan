@@ -42,9 +42,15 @@ defined('BASEPATH') or exit('No direct script access allowed');
                     <table id="tabel" class="display nowrap" style="width:100%">
                         <thead style="color: black;">
                             <tr>
+                                <th>ID Buku</th>
                                 <th>Kode</th>
+                                <th>Jenis</th>
                                 <th>Judul</th>
-                                <th>ISBN1</th>
+                                <th>Bahasa</th>
+                                <th>Terbit</th>
+                                <th>Edisi</th>
+                                <th>ISBN</th>
+                                <th>Topik</th>
                                 <th>Detail</th>
                                 <th>Edit</th>
                             </tr>
@@ -192,9 +198,37 @@ defined('BASEPATH') or exit('No direct script access allowed');
 <script type="text/javascript" charset="utf8" src="<?= base_url('vendor/datatables/jquery.dataTables.min.js') ?>"></script>
 <script type="text/javascript" charset="utf8" src="<?= base_url('vendor/datatables/dataTables.select.min.js') ?>"></script>
 
+<!-- Custom CSS for Truncate -->
+<style>
+    .truncate {
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+    }
+
+    .truncate:hover {
+        overflow: visible;
+        white-space: normal;
+        background-color: #f8f9fa;
+        position: relative;
+        z-index: 10;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+</style>
+
 <!-- Custom Script -->
 <script>
     $(document).ready(function() {
+        // Fungsi helper untuk truncate text
+        function truncateText(text, maxLength) {
+            if (!text || text === '-') return text;
+            if (text.length <= maxLength) return text;
+            return '<span class="truncate" title="' + text + '">' +
+                text.substring(0, maxLength) + '...</span>';
+        }
+
         // Inisialisasi DataTable
         var table = $('#tabel').DataTable({
             "processing": true,
@@ -202,19 +236,72 @@ defined('BASEPATH') or exit('No direct script access allowed');
             "ajax": {
                 "url": "<?= base_url('ajax/buku_ref') ?>",
                 "type": "GET",
-                "dataSrc": ""
+                "dataSrc": "",
+                "error": function(xhr, error, code) {
+                    console.log('AJAX Error:', error);
+                    console.log('Status:', xhr.status);
+                    console.log('Response:', xhr.responseText);
+                    alert('Error loading data. Check console for details.');
+                }
             },
             "columns": [{
-                    "data": "bkKode"
+                    "data": "bkID",
+                    "width": "5%"
                 },
                 {
-                    "data": "bkJudul"
+                    "data": "bkKode",
+                    "width": "8%"
                 },
                 {
-                    "data": "bkISBN1"
+                    "data": "bkJenis",
+                    "width": "8%",
+                    "render": function(data, type, row) {
+                        if (type === 'display') {
+                            return truncateText(data, 15);
+                        }
+                        return data;
+                    }
+                },
+                {
+                    "data": "bkJudul",
+                    "width": "25%",
+                    "render": function(data, type, row) {
+                        if (type === 'display') {
+                            return truncateText(data, 50);
+                        }
+                        return data;
+                    }
+                },
+                {
+                    "data": "bkBahasa",
+                    "width": "8%"
+                },
+                {
+                    "data": "bkTerbit",
+                    "width": "6%"
+                },
+                {
+                    "data": "bkEdisi",
+                    "width": "6%"
+                },
+                {
+                    "data": "bkISBN1",
+                    "width": "10%"
+                },
+                {
+                    "data": "topikNama",
+                    "width": "10%",
+                    "render": function(data, type, row) {
+                        if (type === 'display') {
+                            return truncateText(data, 20);
+                        }
+                        return data;
+                    }
                 },
                 {
                     "data": null,
+                    "width": "7%",
+                    "orderable": false,
                     "render": function(data, type, row) {
                         return '<button class="btn btn-info btn-sm btn-detail" data-id="' + row.bkID + '">' +
                             '<i class="fas fa-eye"></i> Detail</button>';
@@ -222,6 +309,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
                 },
                 {
                     "data": null,
+                    "width": "7%",
+                    "orderable": false,
                     "render": function(data, type, row) {
                         return '<button class="btn btn-warning btn-sm btn-edit" data-id="' + row.bkID + '">' +
                             '<i class="fas fa-edit"></i> Edit</button>';
@@ -230,7 +319,12 @@ defined('BASEPATH') or exit('No direct script access allowed');
             ],
             "language": {
                 "url": "//cdn.datatables.net/plug-ins/1.10.24/i18n/Indonesian.json"
-            }
+            },
+            "order": [
+                [0, "desc"]
+            ],
+            "scrollX": true,
+            "autoWidth": false
         });
 
         // Event handler untuk tombol Detail
@@ -279,8 +373,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                         $('#detailbkEdisi').text(data.bkEdisi || '-');
                         $('#detailbkHalaman').text(data.bkHalaman || '-');
                         $('#detailbkFormat').text(data.bkFormat || '-');
-
-                        // Display nama penerbit dan topik (bukan ID)
                         $('#detailbkPenerbit').text(data.pnbNama || '-');
                         $('#detailbkSinopsis').text(data.bkSinopsis || '-');
                         $('#detailbkTopik').text(data.topikNama || '-');
@@ -303,4 +395,4 @@ defined('BASEPATH') or exit('No direct script access allowed');
 
 </body>
 
-</html
+</html>

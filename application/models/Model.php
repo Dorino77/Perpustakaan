@@ -137,9 +137,20 @@ class Model extends CI_Model
     public function getBukuRef()
     {
         try {
-            $query = "SELECT bkID, bkKode, bkJudul, bkISBN1 
-                  FROM ref_buku 
-                  ORDER BY bkID DESC";
+            $query = "SELECT 
+                rb.bkID,
+                rb.bkJenis,
+                rb.bkKode,
+                rb.bkJudul,
+                rb.bkBahasa,
+                rb.bkTerbit,
+                rb.bkEdisi,
+                rb.bkISBN1,
+                COALESCE(t.topikNama, '-') as topikNama
+              FROM ref_buku rb
+              LEFT JOIN ref_bk_topik t ON t.topikID = rb.bkTopik
+              ORDER BY rb.bkID DESC";
+
             $result = $this->db->query($query);
 
             if ($result) {
@@ -197,7 +208,8 @@ class Model extends CI_Model
                 return false;
             }
         } catch (Exception $e) {
-            log_message('error', 'Error in getDetailBukuInternal: ' . $e->getMessage());
+            log_message('error', 'Error in 
+            BukuInternal: ' . $e->getMessage());
             return false;
         }
     }
