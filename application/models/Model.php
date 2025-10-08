@@ -378,6 +378,9 @@ class Model extends CI_Model
     public function tambahTopik($data)
     {
         try {
+            // Hapus topikID dari data karena akan auto generate
+            unset($data['topikID']);
+
             // Insert ke database
             $result = $this->db->insert('ref_bk_topik', $data);
 
@@ -414,23 +417,6 @@ class Model extends CI_Model
         } catch (Exception $e) {
             log_message('error', 'Error in getDetailTopik: ' . $e->getMessage());
             return false;
-        }
-    }
-
-    public function getLastTopikID()
-    {
-        // Ambil topikID terakhir dari tabel ref_bk_topik
-        $this->db->select('topikID');
-        $this->db->order_by('topikID', 'DESC');
-        $this->db->limit(1);
-        $query = $this->db->get('ref_bk_topik');
-
-        if ($query->num_rows() > 0) {
-            // Ambil topikID terakhir dan ambil angka setelah angka 2
-            $row = $query->row();
-            return (int)substr($row->topikID, 1); // Menghilangkan angka 2 di depan
-        } else {
-            return 0; // Jika belum ada data, mulai dari 0
         }
     }
 

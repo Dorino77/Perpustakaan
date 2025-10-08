@@ -129,8 +129,8 @@
                 <div id="collapsePinjam" class="collapse" aria-labelledby="headingPinjam" data-parent="#accordionSidebar">
                     <div class="bg-white py-2 collapse-inner rounded">
                         <h6 class="collapse-header">Peminjaman Buku:</h6>
-                        <a class="collapse-item" href="<?= base_url('peminjaman') ?>">Daftar Peminjaman</a>
-                        <a class="collapse-item" href="<?= base_url('peminjaman/tambah') ?>">Pinjam Buku</a>
+                        <a class="collapse-item" href="<?= base_url('peminjaman') ?>">Buku Masuk</a>
+                        <a class="collapse-item" href="<?= base_url('peminjaman/tambah') ?>">Buku Keluar</a>
                     </div>
                 </div>
             </li>

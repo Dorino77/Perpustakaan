@@ -25,12 +25,10 @@ defined('BASEPATH') or exit('No direct script access allowed');
                             <h6 class="m-0 font-weight-bold text-primary">Form Edit Buku</h6>
                         </div>
                         <div class="card-body">
-                            <form action="<?= base_url('update_buku') ?>" method="POST">
+                            <form action="<?= base_url('Controller/updateBukuRef') ?>" method="POST">
 
-                                <!-- Hidden Field untuk bkID -->
                                 <input type="hidden" name="bkID" value="<?= isset($buku['bkID']) ? $buku['bkID'] : '' ?>">
 
-                                <!-- Kode Buku -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Kode Buku <span class="text-danger">*</span></label>
                                     <div class="col-sm-9">
@@ -40,20 +38,20 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Jenis -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Jenis <span class="text-danger">*</span></label>
                                     <div class="col-sm-9">
-                                        <select class="form-control" name="bkJenis" id="bkJenis" required disabled>
+                                        <select class="form-control" id="bkJenis_display" required disabled>
                                             <option value="">-- Pilih Jenis --</option>
                                             <option value="Internal" <?= (isset($buku['bkJenis']) && $buku['bkJenis'] == 'Internal') ? 'selected' : '' ?>>Internal</option>
                                             <option value="Ekxternal" <?= (isset($buku['bkJenis']) && $buku['bkJenis'] == 'Ekxternal') ? 'selected' : '' ?>>Ekxternal</option>
                                         </select>
+
+                                        <input type="hidden" name="bkJenis" value="<?= isset($buku['bkJenis']) ? htmlspecialchars($buku['bkJenis']) : '' ?>">
                                     </div>
                                 </div>
 
 
-                                <!-- Judul -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Judul Buku <span class="text-danger">*</span></label>
                                     <div class="col-sm-9">
@@ -63,7 +61,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Sub Judul -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Sub Judul</label>
                                     <div class="col-sm-9">
@@ -73,7 +70,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Bahasa -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Bahasa</label>
                                     <div class="col-sm-9">
@@ -83,7 +79,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Kode Klasifikasi - PENTING -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Kode Klasifikasi</label>
                                     <div class="col-sm-9">
@@ -93,7 +88,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Kode Panggil -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Kode Panggil</label>
                                     <div class="col-sm-9">
@@ -103,7 +97,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- ISBN 1 -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">ISBN 1</label>
                                     <div class="col-sm-9">
@@ -113,7 +106,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- ISBN 2 -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">ISBN 2</label>
                                     <div class="col-sm-9">
@@ -123,7 +115,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Tahun Terbit -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Tahun Terbit</label>
                                     <div class="col-sm-9">
@@ -133,7 +124,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Edisi -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Edisi</label>
                                     <div class="col-sm-9">
@@ -143,7 +133,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Halaman -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Halaman</label>
                                     <div class="col-sm-9">
@@ -153,7 +142,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Format -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Format</label>
                                     <div class="col-sm-9">
@@ -163,7 +151,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Penerbit -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Penerbit</label>
                                     <div class="col-sm-9">
@@ -181,7 +168,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Sinopsis -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Sinopsis</label>
                                     <div class="col-sm-9">
@@ -190,7 +176,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Topik -->
                                 <div class="form-group row">
                                     <label class="col-sm-3 col-form-label">Topik</label>
                                     <div class="col-sm-9">
@@ -208,7 +193,6 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Buttons -->
                                 <div class="form-group row">
                                     <div class="col-sm-9 offset-sm-3">
                                         <button type="submit" class="btn btn-primary">

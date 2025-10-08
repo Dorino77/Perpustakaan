@@ -33,6 +33,10 @@ $route['edit/buku/(:num)']           = 'Controller/formEditBukuRef/$1';    // Fo
 $route['update_buku']                = 'Controller/updateBukuRef';         // Proses update buku
 $route['ajax/buku_internal'] = 'Controller/bukuInternal';
 $route['ajax/detail_buku_internal'] = 'Controller/getDetailBukuInternal';
+// AJAX Routes untuk Buku Internal
+$route['ajax/buku_internal_server_side'] = 'Controller/ajaxBukuInternalServerSide';
+$route['ajax/buku_internal'] = 'Controller/bukuInternal';
+$route['ajax/detail_buku_internal'] = 'Controller/getDetailBukuInternal';
 
 // AJAX endpoints ref_buku
 $route['ajax/buku_ref']              = 'Controller/bukuRef';

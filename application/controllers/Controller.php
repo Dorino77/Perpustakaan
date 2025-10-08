@@ -358,6 +358,8 @@ class Controller extends CI_Controller
     }
 
     // Method untuk menambahkan buku ke ref_buku
+    // Update method tambahBukuRef() di Controller.php
+
     public function tambahBukuRef()
     {
         try {
@@ -415,17 +417,17 @@ class Controller extends CI_Controller
             if ($result) {
                 $this->session->set_flashdata('type', 'alert-success');
                 $this->session->set_flashdata('pesan', '<strong>Sukses!</strong> Data buku berhasil ditambahkan.');
-                redirect('buku');
+                redirect('Controller/formBuku'); // DIUBAH: redirect ke formBuku (buku.php)
             } else {
                 $this->session->set_flashdata('type', 'alert-danger');
                 $this->session->set_flashdata('pesan', '<strong>Gagal!</strong> Data buku gagal ditambahkan ke database.');
-                redirect('Controller/formTambahBukuRef');
+                redirect('Controller/formBuku'); // DIUBAH: redirect ke formBuku (buku.php)
             }
         } catch (Exception $e) {
             log_message('error', 'Error in tambahBukuRef: ' . $e->getMessage());
             $this->session->set_flashdata('type', 'alert-danger');
             $this->session->set_flashdata('pesan', '<strong>Error!</strong> Terjadi kesalahan sistem: ' . $e->getMessage());
-            redirect('Controller/formTambahBukuRef');
+            redirect('Controller/formBuku'); // DIUBAH: redirect ke formBuku (buku.php)
         }
     }
 
@@ -628,12 +630,18 @@ class Controller extends CI_Controller
     }
 
     // Method untuk mengambil detail buku internal via AJAX
+    // Update atau tambahkan method ini di Controller.php
+
     public function getDetailBukuInternal()
     {
         try {
             header('Content-Type: application/json');
 
-            $prodID = $this->input->get('prodID', TRUE);
+            // Terima parameter 'id' atau 'prodID'
+            $prodID = $this->input->get('id', TRUE);
+            if (empty($prodID)) {
+                $prodID = $this->input->get('prodID', TRUE);
+            }
 
             if (empty($prodID)) {
                 echo json_encode([
@@ -643,6 +651,7 @@ class Controller extends CI_Controller
                 return;
             }
 
+            // Gunakan method dari Model
             $detail = $this->Model->getDetailBukuInternal($prodID);
 
             if ($detail) {
@@ -664,6 +673,106 @@ class Controller extends CI_Controller
             ]);
         }
     }
+
+    public function ajaxBukuInternalServerSide()
+    {
+        try {
+            if (!$this->input->is_ajax_request()) {
+                show_error('No direct script access allowed', 403);
+                return;
+            }
+
+            header('Content-Type: application/json');
+
+            $params = array(
+                'draw' => $this->input->post('draw'),
+                'start' => $this->input->post('start'),
+                'length' => $this->input->post('length'),
+                'search' => array(
+                    'value' => $this->input->post('search')['value'] ?? ''
+                ),
+                'order' => $this->input->post('order'),
+                'columns' => $this->input->post('columns')
+            );
+
+            if (!isset($params['draw']) || !is_numeric($params['draw'])) {
+                echo json_encode(array(
+                    'draw' => 0,
+                    'recordsTotal' => 0,
+                    'recordsFiltered' => 0,
+                    'data' => array(),
+                    'error' => 'Invalid request parameters'
+                ));
+                return;
+            }
+
+            $result = $this->Model->getBukuInternalServerSide($params);
+            echo json_encode($result);
+        } catch (Exception $e) {
+            log_message('error', 'Error in ajaxBukuInternalServerSide: ' . $e->getMessage());
+            echo json_encode(array(
+                'draw' => $this->input->post('draw') ?? 0,
+                'recordsTotal' => 0,
+                'recordsFiltered' => 0,
+                'data' => array(),
+                'error' => 'Server error: ' . $e->getMessage()
+            ));
+        }
+    }
+
+    // Tambahkan method ini di Controller.php
+
+    public function search_buku_internal()
+    {
+        try {
+            header('Content-Type: application/json');
+
+            $keyword = $this->input->get('keyword');
+
+            // Query sesuai dengan kolom di vkbs_invtf
+            $this->db->select('prodID, prodSeri, prodDesc3, prodKet, prodISBN, prodUkuran, prodFormat, prodHalaman, prodTerbit');
+            $this->db->from('vkbs_invtf');
+
+            // Filter berdasarkan prodID atau prodDesc3 (judul)
+            if (!empty($keyword)) {
+                $this->db->group_start();
+                $this->db->like('prodID', $keyword);
+                $this->db->or_like('prodDesc3', $keyword);
+                $this->db->group_end();
+            }
+
+            $this->db->limit(100); // Batasi hasil untuk performa
+            $this->db->order_by('prodID', 'DESC');
+
+            $query = $this->db->get();
+
+            if ($query && $query->num_rows() > 0) {
+                $data = array();
+                foreach ($query->result() as $row) {
+                    $data[] = array(
+                        'prodID'     => $row->prodID,
+                        'prodSeri'   => $row->prodSeri ?? '-',
+                        'prodDesc3'  => $row->prodDesc3 ?? '-',
+                        'prodKet'    => $row->prodKet ?? '-',
+                        'prodISBN'   => $row->prodISBN ?? '-',
+                        'prodUkuran' => $row->prodUkuran ?? '-',
+                        'prodFormat' => $row->prodFormat ?? '-',
+                        'prodHalaman' => $row->prodHalaman ?? '-',
+                        'prodTerbit' => $row->prodTerbit ?? '-'
+                    );
+                }
+
+                echo json_encode($data, JSON_UNESCAPED_UNICODE);
+            } else {
+                echo json_encode([]);
+            }
+        } catch (Exception $e) {
+            log_message('error', 'Error in search_buku_internal: ' . $e->getMessage());
+            echo json_encode([]);
+        }
+    }
+
+
 
 
     // Method untuk menampilkan form edit topik
@@ -1133,8 +1242,6 @@ class Controller extends CI_Controller
         }
     }
 
-
-
     // Method untuk menambahkan topik baru
     public function tambahTopik()
     {
@@ -1164,20 +1271,12 @@ class Controller extends CI_Controller
                 return;
             }
 
-            // Ambil topikID terakhir dan hitung ID baru
-            $lastTopikID = $this->Model->getLastTopikID(); // Fungsi untuk ambil topikID terakhir
-            $newTopikID = $lastTopikID + 1; // Increment ID terakhir
-            $formattedTopikID = '2' . $newTopikID; // Format ID dengan angka 2 di depan (contoh: 21, 22, 23)
-
-            // Tambahkan topikID ke dalam data untuk disimpan
-            $data['topikID'] = $formattedTopikID;
-
-            // Simpan ke database
+            // Simpan ke database (topikID akan auto-generate)
             $result = $this->Model->tambahTopik($data);
 
             if ($result) {
                 $this->session->set_flashdata('type', 'alert-success');
-                $this->session->set_flashdata('pesan', '<strong>Sukses!</strong> Topik baru berhasil ditambahkan.');
+                $this->session->set_flashdata('pesan', '<strong>Sukses!</strong> Topik baru berhasil ditambahkan dengan ID: ' . $result);
                 redirect('topik');
             } else {
                 $this->session->set_flashdata('type', 'alert-danger');
@@ -1191,7 +1290,6 @@ class Controller extends CI_Controller
             redirect('Controller/formTambahTopik');
         }
     }
-
 
     // Method untuk AJAX - ambil data buku (UPDATED - Added ISBN)
     public function contoh1()

@@ -25,7 +25,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
                             <h6 class="m-0 font-weight-bold text-primary">Form Tambah Buku</h6>
                         </div>
                         <div class="card-body">
-                            <form action="<?= base_url('simpan_buku') ?>" method="POST" enctype="multipart/form-data">
+                            <form action="<?= base_url('Controller/tambahBukuRef') ?>" method="POST" enctype="multipart/form-data">
 
                                 <!-- Jenis -->
                                 <div class="form-group row">
@@ -39,21 +39,64 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
-                                <!-- Kode Buku -->
-                                <div class="form-group row">
+                                <!-- Kode Buku untuk Eksternal (posisi normal) -->
+                                <div class="form-group row" id="rowKodeBukuNormal">
                                     <label class="col-sm-3 col-form-label">Kode Buku <span class="text-danger">*</span></label>
                                     <div class="col-sm-9">
-                                        <div class="input-group">
-                                            <input type="text" class="form-control" name="bkKode" id="bkKode"
-                                                placeholder="Pilih jenis terlebih dahulu" required maxlength="15">
-                                            <div class="input-group-append">
-                                                <button type="button" class="btn btn-info" id="btnPilihBukuInternal" style="display:none;">
-                                                    <i class="fas fa-search"></i> Pilih Buku Internal
-                                                </button>
+                                        <input type="text" class="form-control" name="bkKode" id="bkKodeNormal"
+                                            placeholder="Pilih jenis terlebih dahulu" required maxlength="15" readonly>
+                                        <small class="form-text text-muted">Pilih jenis terlebih dahulu</small>
+                                    </div>
+                                </div>
+                                <!-- Kode Buku untuk Internal (posisi bawah dengan tabel) -->
+                                <div id="rowKodeBukuInternal" style="display: none;">
+                                    <div class="form-group row">
+                                        <label class="col-sm-3 col-form-label">Cari Kode Buku <span class="text-danger">*</span></label>
+                                        <div class="col-sm-9">
+                                            <div class="input-group">
+                                                <input type="text" class="form-control" id="searchBukuInternal"
+                                                    placeholder="No Buku atau Judul">
+                                                <div class="input-group-append">
+                                                    <button type="button" class="btn btn-primary" id="btnSearchBuku">
+                                                        <i class="fas fa-search"></i> Cari
+                                                    </button>
+                                                </div>
+                                            </div>
+                                            <small class="form-text text-muted">Klik dan tekan tombol cari / enter untuk cari buku</small>
+                                        </div>
+                                    </div>
+
+                                    <!-- Tabel hasil pencarian -->
+                                    <div class="form-group row">
+                                        <div class="col-sm-12">
+                                            <div class="table-responsive" id="tableBukuContainer" style="display: none;">
+                                                <table class="table table-bordered table-hover table-sm" id="tableBukuInternal" style="font-size: 11px;">
+                                                    <thead class="thead-light">
+                                                        <tr>
+                                                            <th style="width: 100px;">Prod ID</th>
+                                                            <th style="width: 100px;">Seri</th>
+                                                            <th style="min-width: 250px;">Judul</th>
+                                                            <th style="width: 130px;">ISBN</th>
+                                                            <th style="width: 80px;">Format</th>
+                                                            <th style="width: 70px;">Hal</th>
+                                                            <th style="width: 70px;">Aksi</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                            <div id="loadingBuku" style="display: none; text-align: center; padding: 20px;">
+                                                <div class="spinner-border text-primary" role="status">
+                                                    <span class="sr-only">Loading...</span>
+                                                </div>
+                                                <p>Memuat data...</p>
                                             </div>
                                         </div>
-                                        <small class="form-text text-muted" id="kodeBukuHelp">Pilih jenis terlebih dahulu</small>
                                     </div>
+
+                                    <!-- Hidden input untuk menyimpan kode buku yang dipilih -->
+                                    <input type="hidden" name="bkKode" id="bkKodeInternal">
                                 </div>
 
                                 <!-- Judul -->
@@ -198,6 +241,8 @@ defined('BASEPATH') or exit('No direct script access allowed');
                                     </div>
                                 </div>
 
+
+
                                 <!-- Buttons -->
                                 <div class="form-group row">
                                     <div class="col-sm-9 offset-sm-3">
@@ -227,285 +272,197 @@ defined('BASEPATH') or exit('No direct script access allowed');
     </footer>
 </div>
 
-<!-- Modal Pilih Buku Internal -->
-<div class="modal fade" id="modalBukuInternal" tabindex="-1" role="dialog" aria-labelledby="modalBukuInternalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-xl" role="document" style="max-width: 95%;">
-        <div class="modal-content">
-            <div class="modal-header bg-info text-white">
-                <h5 class="modal-title" id="modalBukuInternalLabel">
-                    <i class="fas fa-book"></i> Pilih Buku Internal
-                </h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-
-            <div class="modal-body">
-                <!-- Loading Spinner -->
-                <div id="loadingBukuInternal" style="text-align: center; display: none;">
-                    <div class="spinner-border text-info" role="status">
-                        <span class="sr-only">Loading...</span>
-                    </div>
-                    <p class="mt-2">Memuat data buku internal...</p>
-                </div>
-
-                <!-- Tabel Buku Internal -->
-                <div id="tableBukuInternalContainer" style="display: none; overflow-x: auto;">
-                    <table id="tabelBukuInternal" class="display table table-striped table-bordered table-sm" style="width:100%; font-size: 13px;">
-                        <thead>
-                            <tr>
-                                <th style="width: 80px">Prod ID</th>
-                                <th style="width: 120px">Seri</th>
-                                <th style="min-width: 250px">Judul</th>
-                                <th style="width: 130px">ISBN</th>
-                                <th style="width: 70px">Format</th>
-                                <th style="width: 60px">Hal</th>
-                                <th style="width: 90px">Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">
-                    <i class="fas fa-times"></i> Tutup
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
-
 <!-- JavaScript -->
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
 
-<!-- DataTables -->
-<link rel="stylesheet" type="text/css" href="<?= base_url('vendor/datatables/jquery.dataTables.min.css') ?>">
-<script type="text/javascript" charset="utf8" src="<?= base_url('vendor/datatables/jquery.dataTables.min.js') ?>"></script>
-
 <style>
-    /* Pastikan field readonly terlihat berbeda */
     input[readonly] {
         background-color: #e9ecef !important;
         cursor: not-allowed;
     }
 
-    /* Field yang bisa diisi harus terlihat normal */
     input:not([readonly]) {
         background-color: #ffffff !important;
         cursor: text;
+    }
+
+    #tableBukuInternal tbody tr {
+        cursor: pointer;
+    }
+
+    #tableBukuInternal tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .table-selected {
+        background-color: #d4edda !important;
     }
 </style>
 
 <script>
     $(document).ready(function() {
-        var bukuInternalTable = null;
-
-        // Set initial state - field readonly sampai jenis dipilih
-        $('#bkKode').prop('readonly', true);
-        $('#bkKode').css('background-color', '#e9ecef');
-
         // Event handler untuk perubahan Jenis
         $('#bkJenis').change(function() {
             var jenis = $(this).val();
 
             if (jenis === 'Internal') {
-                // Tampilkan tombol pilih buku internal
-                $('#btnPilihBukuInternal').show();
-                $('#bkKode').attr('readonly', true);
-                $('#bkKode').attr('placeholder', 'Klik tombol untuk memilih buku');
-                $('#kodeBukuHelp').text('Klik tombol untuk memilih buku internal');
+                // Sembunyikan field kode buku normal
+                $('#rowKodeBukuNormal').hide();
+                $('#bkKodeNormal').prop('required', false);
+
+                // Tampilkan section pencarian buku internal di bawah
+                $('#rowKodeBukuInternal').show();
+                $('#bkKodeInternal').prop('required', true);
 
                 // Sembunyikan field Penerbit dan Topik
                 $('#rowPenerbit').hide();
                 $('#rowTopik').hide();
-
-                // Reset nilai Penerbit dan Topik
                 $('#bkPenerbit').val('');
                 $('#bkTopik').val('');
 
+                // Reset pencarian
+                $('#searchBukuInternal').val('');
+                $('#tableBukuContainer').hide();
+                $('#tableBukuInternal tbody').empty();
+
             } else if (jenis === 'Ekxternal') {
-                // Sembunyikan tombol pilih buku internal
-                $('#btnPilihBukuInternal').hide();
-                $('#bkKode').attr('readonly', false);
-                $('#bkKode').attr('placeholder', 'Masukkan kode buku');
-                $('#kodeBukuHelp').text('Masukkan kode buku manual');
+                // Tampilkan field kode buku normal
+                $('#rowKodeBukuNormal').show();
+                $('#bkKodeNormal').prop('readonly', false);
+                $('#bkKodeNormal').prop('required', true);
+                $('#bkKodeNormal').attr('placeholder', 'Masukkan kode buku');
+
+                // Sembunyikan section pencarian internal
+                $('#rowKodeBukuInternal').hide();
+                $('#bkKodeInternal').prop('required', false);
 
                 // Tampilkan field Penerbit dan Topik
                 $('#rowPenerbit').show();
                 $('#rowTopik').show();
 
-                // Reset form kecuali field yang sudah diisi manual
-                $('#bkKode').val('');
+                // Reset nilai
+                $('#bkKodeNormal').val('');
 
             } else {
                 // Reset semua
-                $('#btnPilihBukuInternal').hide();
-                $('#bkKode').attr('readonly', false);
-                $('#bkKode').attr('placeholder', 'Masukkan kode buku');
-                $('#kodeBukuHelp').text('Pilih jenis terlebih dahulu');
+                $('#rowKodeBukuNormal').show();
+                $('#bkKodeNormal').prop('readonly', true);
+                $('#bkKodeNormal').prop('required', true);
+                $('#rowKodeBukuInternal').hide();
                 $('#rowPenerbit').show();
                 $('#rowTopik').show();
-                $('#bkKode').val('');
             }
         });
 
-        // Event handler untuk tombol Pilih Buku Internal
-        $('#btnPilihBukuInternal').click(function() {
-            $('#modalBukuInternal').modal('show');
-            loadBukuInternal();
+        // Event handler untuk tombol pencarian
+        $('#btnSearchBuku').click(function() {
+            searchBukuInternal();
         });
 
-        // Function untuk memuat data buku internal
-        function loadBukuInternal() {
-            $('#loadingBukuInternal').show();
-            $('#tableBukuInternalContainer').hide();
-
-            // Destroy existing DataTable if exists
-            if (bukuInternalTable !== null) {
-                bukuInternalTable.destroy();
+        // Event handler untuk enter di search box
+        $('#searchBukuInternal').keypress(function(e) {
+            if (e.which == 13) {
+                e.preventDefault();
+                searchBukuInternal();
             }
+        });
+
+        // Function untuk mencari buku internal
+        function searchBukuInternal() {
+            var keyword = $('#searchBukuInternal').val().trim();
+
+            $('#loadingBuku').show();
+            $('#tableBukuContainer').hide();
+            $('#tableBukuInternal tbody').empty();
 
             $.ajax({
-                url: "<?= base_url('ajax/buku_internal') ?>",
+                url: "<?= base_url('Controller/search_buku_internal') ?>",
                 type: "GET",
+                data: {
+                    keyword: keyword
+                },
                 dataType: "json",
                 success: function(response) {
-                    $('#loadingBukuInternal').hide();
-                    $('#tableBukuInternalContainer').show();
+                    $('#loadingBuku').hide();
 
-                    // Initialize DataTable
-                    bukuInternalTable = $('#tabelBukuInternal').DataTable({
-                        data: response,
-                        columns: [{
-                                data: "prodID"
-                            },
-                            {
-                                data: "prodSeri"
-                            },
-                            {
-                                data: "prodDesc3",
-                                render: function(data, type, row) {
-                                    if (type === 'display' && data && data.length > 60) {
-                                        return '<span title="' + data + '">' + data.substr(0, 60) + '...</span>';
-                                    }
-                                    return data || '-';
-                                }
-                            },
-                            {
-                                data: "prodISBN"
-                            },
-                            {
-                                data: "prodFormat"
-                            },
-                            {
-                                data: "prodHalaman"
-                            },
-                            {
-                                data: null,
-                                orderable: false,
-                                render: function(data, type, row) {
-                                    return '<button class="btn btn-sm btn-success btn-pilih-internal" ' +
-                                        'data-prodid="' + row.prodID + '">' +
-                                        '<i class="fas fa-check"></i> Pilih</button>';
-                                }
-                            }
-                        ],
-                        language: {
-                            url: "//cdn.datatables.net/plug-ins/1.10.24/i18n/Indonesian.json"
-                        },
-                        pageLength: 10,
-                        scrollX: true,
-                        autoWidth: false,
-                        columnDefs: [{
-                                width: "10%",
-                                targets: 0
-                            },
-                            {
-                                width: "10%",
-                                targets: 1
-                            },
-                            {
-                                width: "40%",
-                                targets: 2
-                            },
-                            {
-                                width: "15%",
-                                targets: 3
-                            },
-                            {
-                                width: "8%",
-                                targets: 4
-                            },
-                            {
-                                width: "7%",
-                                targets: 5
-                            },
-                            {
-                                width: "10%",
-                                targets: 6
-                            }
-                        ]
-                    });
+                    if (response && response.length > 0) {
+                        $('#tableBukuContainer').show();
+
+                        $.each(response, function(index, item) {
+                            var judul = item.prodDesc3 || '-';
+                            var judulShort = judul.length > 60 ? judul.substring(0, 60) + '...' : judul;
+
+                            var row = '<tr data-prodid="' + (item.prodID || '') + '" ' +
+                                'data-prodseri="' + (item.prodSeri || '') + '" ' +
+                                'data-judul="' + (item.prodDesc3 || '') + '" ' +
+                                'data-isbn="' + (item.prodISBN || '') + '" ' +
+                                'data-format="' + (item.prodFormat || '') + '" ' +
+                                'data-halaman="' + (item.prodHalaman || '') + '" ' +
+                                'data-terbit="' + (item.prodTerbit || '') + '" ' +
+                                'data-keterangan="' + (item.prodKet || '') + '" ' +
+                                'data-ukuran="' + (item.prodUkuran || '') + '" ' +
+                                'class="buku-row">' +
+                                '<td>' + (item.prodID || '-') + '</td>' +
+                                '<td>' + (item.prodSeri || '-') + '</td>' +
+                                '<td title="' + judul + '">' + judulShort + '</td>' +
+                                '<td>' + (item.prodISBN || '-') + '</td>' +
+                                '<td>' + (item.prodFormat || '-') + '</td>' +
+                                '<td class="text-center">' + (item.prodHalaman || '-') + '</td>' +
+                                '<td class="text-center">' +
+                                '<button type="button" class="btn btn-sm btn-success btn-pilih-buku">' +
+                                '<i class="fas fa-check"></i> Pilih</button></td>' +
+                                '</tr>';
+                            $('#tableBukuInternal tbody').append(row);
+                        });
+                    } else {
+                        $('#tableBukuContainer').show();
+                        $('#tableBukuInternal tbody').append(
+                            '<tr><td colspan="7" class="text-center">Data tidak ditemukan</td></tr>'
+                        );
+                    }
                 },
                 error: function(xhr, status, error) {
-                    $('#loadingBukuInternal').hide();
-                    alert('Terjadi kesalahan saat memuat data: ' + error);
+                    $('#loadingBuku').hide();
+                    alert('Terjadi kesalahan: ' + error);
                 }
             });
         }
 
-        // Event handler untuk tombol Pilih di dalam modal
-        $(document).on('click', '.btn-pilih-internal', function() {
-            var prodID = $(this).data('prodid');
+        // Event handler untuk memilih buku
+        $(document).on('click', '.btn-pilih-buku', function() {
+            var row = $(this).closest('tr');
+            var prodID = row.data('prodid');
+            var prodSeri = row.data('prodseri');
+            var judul = row.data('judul');
+            var isbn = row.data('isbn');
+            var format = row.data('format');
+            var halaman = row.data('halaman');
+            var terbit = row.data('terbit');
+            var keterangan = row.data('keterangan');
+            var ukuran = row.data('ukuran');
 
-            // Ambil detail buku internal
-            $.ajax({
-                url: "<?= base_url('ajax/detail_buku_internal') ?>",
-                type: "GET",
-                data: {
-                    prodID: prodID
-                },
-                dataType: "json",
-                success: function(response) {
-                    if (response.status === 'success') {
-                        var data = response.data;
+            // Highlight row yang dipilih
+            $('.buku-row').removeClass('table-selected');
+            row.addClass('table-selected');
 
-                        // Isi field form
-                        $('#bkKode').val(data.prodID);
-                        $('#bkJudul').val(data.prodDesc3 || '');
-                        $('#bkSinopsis').val(data.prodKet || '');
-                        $('#bkISBN1').val(data.prodISBN || '');
-                        $('#bkFormat').val(data.prodFormat || '');
-                        $('#bkHalaman').val(data.prodHalaman || '');
-                        $('#bkTerbit').val(data.prodTerbit || '');
+            // Isi form dengan data dari tabel
+            $('#bkKodeInternal').val(prodID);
+            $('#bkJudul').val(judul);
+            $('#bkISBN1').val(isbn);
+            $('#bkFormat').val(format);
+            $('#bkHalaman').val(halaman);
+            $('#bkTerbit').val(terbit);
+            $('#bkSinopsis').val(keterangan);
 
-                        // Tutup modal
-                        $('#modalBukuInternal').modal('hide');
-
-                        // Tampilkan notifikasi sukses
-                        alert('Data buku berhasil dipilih!');
-                    } else {
-                        alert('Gagal mengambil detail buku: ' + response.message);
-                    }
-                },
-                error: function(xhr, status, error) {
-                    alert('Terjadi kesalahan saat mengambil detail: ' + error);
-                }
-            });
+            alert('Data buku berhasil dipilih! Prod ID: ' + prodID);
         });
 
-        // Reset modal ketika ditutup
-        $('#modalBukuInternal').on('hidden.bs.modal', function() {
-            if (bukuInternalTable !== null) {
-                bukuInternalTable.destroy();
-                bukuInternalTable = null;
-            }
-            $('#tableBukuInternalContainer').hide();
-        });
+        // Helper function untuk format rupiah (tidak digunakan lagi, tapi tetap ada jika diperlukan)
+        function formatRupiah(angka) {
+            if (!angka) return '-';
+            return parseInt(angka).toLocaleString('id-ID');
+        }
     });
 </script>
 

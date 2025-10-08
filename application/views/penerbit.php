@@ -424,7 +424,7 @@ defined('BASEPATH') or exit('No direct script access allowed');
         console.log('Edit penerbit ID:', pnbID);
 
         // Redirect ke halaman edit penerbit
-        window.location.href = "<?= base_url('edit_penerbit/') ?>" + pnbID;
+        window.location.href = "<?= base_url('edit/penerbit/') ?>" + pnbID;
     }
 
     // Function untuk refresh data
